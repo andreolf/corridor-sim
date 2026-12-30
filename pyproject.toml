@@ -1,0 +1,21 @@
+[project]
+name = "corridor-sim"
+version = "0.0.1"
+description = "Exploratory open traffic model of one Bogotá corridor, built on public data."
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "duckdb>=1.0",
+    "matplotlib>=3.9",
+    "osmnx>=2.0",
+    "uxsim>=1.7",
+    "scipy>=1.13",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

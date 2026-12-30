@@ -1,0 +1,165 @@
+# Phase 1 verdict — Av. Caracas, Calle 32–63
+
+Written 2026-12-30. Everything here is **exploratory**. Nothing in this repo
+is a forecast or a calibrated model.
+
+## The question
+
+> Can a simple model of Av. Caracas reproduce a normal weekday's measured
+> speeds using only public data, and respond correctly to a day that is not
+> normal?
+
+## Verdict: partly
+
+- **Normal weekday: yes, but a model is not needed for it.** A plain
+  median-by-time-of-day profile predicts held-out weekdays to within about
+  3 km/h. A volume-delay model matches it and adds nothing.
+- **A day that is not normal: not shown.** The two car-free days in the data
+  looked like ordinary days to the sensors on this stretch, so they could
+  not test any model. Where the model did predict a change, it was wrong.
+
+"Partly" is the label the validation plan assigns to this outcome: pass on
+normal days, perturbed days uninformative. The plan was confirmed before
+fitting and was not changed afterwards; its one amendment (the car-free-day
+demand cut) was recorded before the perturbed days were scored.
+
+## What was done
+
+| Step | Output |
+|---|---|
+| Data audit | `data-audit.md` |
+| Baseline profile, 12 segments, Feb–Oct 2019 | `figures/baseline_profile.png` |
+| Validation plan, fixed before fitting | `validation-plan.md` |
+| Rung 1 (naive profile) and rung 2 (volume-delay), held-out normal days | `heldout-results.md` |
+| Both rungs on two car-free days | `perturbed-results.md` |
+| Rung 3 (UXsim corridor) | **Not built.** See "Why the UXsim rung was skipped". |
+
+Data: Bitcarrier Wi-Fi/Bluetooth speeds from the Secretaría Distrital de
+Movilidad (CC-BY-4.0), 15-minute bins. Training 1 February to 31 July 2019
+(112 weekdays); held-out 1 August to 31 October 2019 (63 weekdays).
+
+## What matched
+
+- **The daily shape is stable.** Free flow of 32–43 km/h at night, a sharp
+  drop between 05:00 and 06:30, then 17–25 km/h until late evening.
+- **Held-out normal days:**
+
+  | Rung | Tuned numbers | MAE all day | MAPE all day |
+  |---|---|---|---|
+  | 1. Naive profile | 0 | 3.15 km/h | 14.6% |
+  | 2. Volume-delay | 58 | 3.38 km/h | 15.6% |
+
+  The volume-delay error is 1.073 times the naive profile's, inside the
+  plan's 1.10 pass line. It gets there with 58 fitted numbers where the
+  naive profile stores 1,152 medians.
+- **One year on, the profile still holds.** On the 18 normal weekdays of
+  February 2020 the naive profile's daytime error was 2.42 km/h.
+
+## What did not match
+
+- **Both rungs missed the plan's absolute caps** (3.0 km/h and 12%) on
+  held-out days. Speeds in August to October 2019 were 1.0 to 1.4 km/h
+  slower than the February–July profile, and more variable. The pass above
+  rests on the plan's drift clause, which lets the ratio alone decide.
+- **The car-free days did not move the sensors.** On 7 February 2019 the
+  stretch was about 1.5 km/h faster than the profile; on 6 February 2020 it
+  was slightly slower. The naive profile's daytime error on those days was
+  2.41 and 2.51 km/h, below the 3.93 km/h needed for a day to count as a
+  test.
+- **The model's demand reading is wrong when demand changes.** With the
+  published demand cut (× 0.74) the volume-delay rung predicted about
+  30 km/h where about 20–22 km/h was observed: an error 3.6 to 4.2 times
+  the naive profile's. With × 0.55 it was worse.
+- **There is no rush hour in the data.** The fitted demand ratio is flat
+  from 07:00 to 19:00 (0.90 to 1.02 of its 18:00 value).
+
+## What this most likely means
+
+Daytime speeds on this stretch do not appear to depend on how many private
+cars and motorbikes are on the road. The official city-wide reports say
+speeds rose 22–24% on those car-free days; on Caracas they barely changed.
+
+Candidate explanations, **none tested here**:
+
+- signal delay sets the daytime speed regardless of volume;
+- the sensors pick up devices on TransMilenio buses in the segregated
+  busway (the publisher's bus/mixed-traffic fields are empty in the data);
+- taxis and buses, which keep running, fill the mixed lanes.
+
+Whatever the cause, a volume-delay model, and any model whose main lever is
+car demand, has nothing to explain on this corridor with this data.
+
+## Why the UXsim rung was skipped
+
+The brief says to stop climbing when a rung adds nothing. Rung 2 added
+nothing over rung 1 on normal days, and no day in the data could show a
+richer model doing better: the only perturbed days available are
+uninformative. A corridor simulation would have had 61 fitted numbers, no
+counts and no signal timings, and no test it could pass or fail.
+
+## What data is missing
+
+- **Counts in the same period as speeds.** Speeds run February 2019 to
+  November 2022; the only counts on Caracas are at Calle 53 from 2024 and
+  2025. Demand was therefore a ratio fitted from speeds, never vehicles.
+- **Signal timings.** Not published. This is the leading suspect for the
+  flat daytime speeds and cannot be checked.
+- **What the sensors measure.** No public description of how bus passengers
+  are filtered was found.
+- **A perturbed day that perturbs.** Two car-free days is a very small
+  sample, and neither moved the measurements. Closures from 2022 onwards
+  exist but fall in the construction period.
+- **Transit history.** Static GTFS starts January 2020. GTFS Realtime was
+  announced as open in November 2026 but the host refused scripted requests
+  (HTTP 403); **no archiver was started**, so no data has accrued.
+- **Known defects in the speed files:** June 2019 is half June 2020,
+  November 2019 and May 2020 have unusable segment IDs, January 2019 and
+  December 2022 are missing, and Calle 39 to Calle 40A has no segment. Only
+  the 2019 files and February 2020 were checked row by row.
+
+## Limits of this verdict
+
+- One 3.2 km stretch, one sensor type, nine months.
+- The car-free-day demand cut came from city-wide figures for other years
+  (a 2023 sensor reading and a 2020 projection), not from the days tested.
+- Motorbikes (28% of vehicles at Calle 53 in 2024) are not modelled
+  separately.
+- The volume-delay exponent was fixed at 4. A much lower exponent would
+  shrink the wrong prediction, but it would also predict almost no response
+  to demand, which is the same finding in another form.
+- Three sources did not respond during the audit and remain unchecked: the
+  Observatorio count viewer, the city portal's TransMilenio page and its
+  search API. `bogota.tumidata.org` was never reached.
+
+## Does a full-city model look feasible?
+
+**Not on this evidence, and not by this route.**
+
+- A descriptive city-wide speed baseline looks feasible: the Bitcarrier
+  data is open, dense and stable for 2019–2022.
+- A model that predicts what a change does is not supported. On the one
+  corridor tested, public data could not show a response to the largest
+  demand change in the calendar, and the inputs such a model needs (counts
+  alongside speeds, signal timings) are not public.
+- Av. Caracas may be a poor first test: it has a segregated busway and is
+  the Metro construction corridor. This verdict does not show the same
+  result would hold elsewhere.
+
+## If the work continues
+
+In order of what would change the answer most:
+
+1. **Run the car-free-day check on other corridors first.** It needs only
+   the naive profile and the data already published. If some corridors do
+   respond, model those; if none does, the sensors are the problem.
+2. **Ask the Secretaría Distrital de Movilidad** what the Bitcarrier
+   sensors measure on busway corridors, and for counts and signal plans
+   covering 2019–2022.
+3. **Settle GTFS Realtime access** and start the archiver, since that data
+   only accrues from the day it starts.
+
+## Reproduce
+
+`make all` re-runs everything from the raw downloads to the figure and the
+result documents. `make test` runs the tests. Dependencies are pinned in
+`uv.lock`.
