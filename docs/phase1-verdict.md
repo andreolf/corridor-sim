@@ -158,6 +158,38 @@ In order of what would change the answer most:
 3. **Settle GTFS Realtime access** and start the archiver, since that data
    only accrues from the day it starts.
 
+## Follow-up after the verdict (2026-12-30)
+
+The three steps above were taken up the same day. The verdict itself is
+unchanged; this section records what they showed.
+
+**1. Car-free-day check on other corridors: done.** See
+`car-free-day-screen.md`. It uses hourly speeds and a same-month profile, so
+its numbers are not comparable one-for-one with the Phase 1 test.
+
+- On 7 February 2019, 42 of 45 corridors were unusual against their normal
+  weekdays, and the median corridor was 13.2% faster. Several were 20–37%
+  faster (Calle 134, Calle 127, Calle 100, NQS, Av. Circunvalar, Carrera 68,
+  Calle 80).
+- On 6 February 2020 the response was much weaker: 31 of 46 corridors
+  unusual, median 3.5% faster. The reason for the difference between the two
+  years is not known.
+- Av. Caracas was near the bottom both times: +5.7% in 2019 and −0.1% in
+  2020.
+- A few corridors were slower on the car-free day (Calle 116, Carrera 9,
+  Calle 26, Carrera 15). Not explained.
+
+So the flat response is a feature of Av. Caracas, not of the sensors
+everywhere. **This weakens the "not by this route" judgement above for
+other corridors:** on corridors that did respond in 2019, a model would
+have something to predict and a day that can test it. It does not change
+the missing inputs (counts alongside speeds, signal timings).
+
+**2. Request to the city: drafted, not sent.** `sdm-information-request.md`.
+
+**3. GTFS Realtime: archiver written, nothing archived.** The host still
+refuses plain requests from this machine with HTTP 403. See `data-audit.md`.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the

@@ -182,6 +182,15 @@ timetable. It is of limited use for a mixed-traffic model in any case.
   access route and terms were not confirmed.
 - No history is published. **No archiver is running**, so no data is
   accruing yet.
+- Update 2026-12-30: an archiver now exists (`src/ingest/gtfs_rt_archiver.py`)
+  but **has archived nothing**. Plain requests from this machine still get
+  HTTP 403 on all three feeds. Third-party projects report the feeds need
+  no key, so the refusal may depend on the network or country the request
+  comes from; this was not tested. The archiver does not disguise itself as
+  a browser. The official announcement points to
+  `datosabiertos.bogota.gov.co/organization/transmilenio`, which returned
+  HTTP 500 during the audit, and no official page listing the feed URLs or
+  their terms was found.
 - Licence: not stated.
 
 ### 6. Road network (OpenStreetMap)
@@ -249,6 +258,8 @@ beyond what the closure layer shows.
 | SDM supporting layers | `src/ingest/sdm_layers.py` | Done, 8 layers. |
 | GTFS static | manual `curl` | One archive (2020-02-05). No script yet. |
 | OSM | none | Queried, not saved. |
+| City-wide hourly speeds, Feb 2019 and Feb 2020 | `src/ingest/bitcarrier_citywide_hourly.py` | Server-side hourly means per segment, 06:00–20:00, for the car-free-day screen. |
+| GTFS Realtime | `src/ingest/gtfs_rt_archiver.py` | Written 2026-12-30. Refused with HTTP 403; nothing archived. |
 
 `data/raw/` is git-ignored. Only Bitcarrier and the signal layer carry an
 explicit open licence.
