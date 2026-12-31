@@ -190,6 +190,30 @@ the missing inputs (counts alongside speeds, signal timings).
 **3. GTFS Realtime: archiver written, nothing archived.** The host still
 refuses plain requests from this machine with HTTP 403. See `data-audit.md`.
 
+**4. Calle 134 simulation (2026-12-31): built, exploratory, not passed.**
+`src/model/uxsim_cl134.py`, results in `cl134-simulation.md`. Calle 134 was
+the corridor that sped up most on the 2019 car-free day, so it was used for
+a first UXsim corridor (Carrera 7 to Carrera 58, twelve segments). There
+are no counts for it on these dates, so demand is again estimated from
+speeds.
+
+- Normal weekdays: the simulation is much worse than the naive profile
+  (held-out March 2019: 6.20 km/h against 2.41). It would fail the
+  normal-day test in `validation-plan.md`.
+- Car-free day 2019: with demand x 0.74 the simulation's error is 3.25 km/h
+  against 7.53 for the naive profile. This is not a clean test: the rule
+  for free-flow speed (fastest daytime hour) was chosen after these speeds
+  had been seen. With night speeds as free flow the same model scores
+  10.40, worse than naive.
+- Car-free day 2020: 6.25 km/h against 5.02 for the naive profile. Worse
+  than naive.
+- The source has no Calle 134 data for 12:00 on 7 February 2019.
+
+So there is now a running, animated simulation of one corridor, but it has
+not earned the words "calibrated" or "forecast". Its queues switch on and
+off too abruptly; real speeds change gradually, which points again at the
+missing signal timings and counts. Nothing city-wide has been simulated.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the

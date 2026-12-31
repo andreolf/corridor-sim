@@ -298,3 +298,20 @@ explicit open licence.
 - December 2025 closures: https://www.infobae.com/colombia/2025/12/23/por-obras-de-la-linea-1-del-metro-de-bogota-habra-cierres-temporales-en-la-avenida-caracas-transmilenio-anuncio-cambios-en-su-operacion/
 - Car-free day dates: https://bogota.gov.co/mi-ciudad/dia-sin-carro-y-sin-moto-decreto-045-del-5-de-febrero-del-2020 and https://bogota.gov.co/mi-ciudad/movilidad/el-22-de-septiembre-de-2022-habra-dia-sin-carro-y-sin-moto-en-bogota
 - GTFS Realtime announcement: https://bogota.gov.co/mi-ciudad/movilidad/2026-11/transmilenio-conecta-la-operacion-del-sistema-con-tecnologia-bogota
+
+## Addendum 2026-12-31: Calle 134 speeds
+
+Downloaded for the exploratory simulation (`src/model/uxsim_cl134.py`):
+Bitcarrier 15-minute rows with `NAME_FROM = 'CL134'` for February 2019,
+March 2019 and February 2020, same services and licence (CC-BY-4.0) as the
+Caracas download, into `data/raw/bitcarrier_cl134/` (manifest there).
+Twelve segments (TYPE 1) between Carrera 7 and Carrera 58, six per
+direction, 249 m to 1,268 m long.
+
+- Gap: no rows for 12:00-13:00 on 7 February 2019 on any Calle 134 segment,
+  and none for 13:00-14:00 on two of them.
+- Counts: no 2019 or 2020 counts on Calle 134 were found. The 2024 average
+  hourly volume layer has two points on it (Carrera 59 and Carrera 7), one
+  average value each, no hourly profile. Not used.
+- The manifest entry for February 2020 was rebuilt from the files after a
+  concurrent download overwrote it.

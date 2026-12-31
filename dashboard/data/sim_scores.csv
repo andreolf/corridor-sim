@@ -1,0 +1,20 @@
+id,case,free_flow,days,n_days,prediction,mae,mape_pct,median_pred,median_obs
+"2019 · Fastest daytime hour · Normal weekdays, Febrero 2019 (training) · Naive profile",February 2019,Fastest daytime hour,"Normal weekdays, Febrero 2019 (training)",19,Naive profile,2.17,12.62,19.11,19.26
+"2019 · Fastest daytime hour · Normal weekdays, Febrero 2019 (training) · Simulation, demand unchanged",February 2019,Fastest daytime hour,"Normal weekdays, Febrero 2019 (training)",19,"Simulation, demand unchanged",5.89,36.73,23.17,19.26
+"2019 · Fastest daytime hour · Normal weekdays, Marzo 2019 (held out) · Naive profile",February 2019,Fastest daytime hour,"Normal weekdays, Marzo 2019 (held out)",20,Naive profile,2.41,13.98,19.06,18.92
+"2019 · Fastest daytime hour · Normal weekdays, Marzo 2019 (held out) · Simulation, demand unchanged",February 2019,Fastest daytime hour,"Normal weekdays, Marzo 2019 (held out)",20,"Simulation, demand unchanged",6.2,38.27,22.8,18.92
+2019 · Fastest daytime hour · Car-free day 2019-02-07 · Naive profile,February 2019,Fastest daytime hour,Car-free day 2019-02-07,1,Naive profile,7.53,26.12,19.02,27.22
+"2019 · Fastest daytime hour · Car-free day 2019-02-07 · Simulation, demand unchanged",February 2019,Fastest daytime hour,Car-free day 2019-02-07,1,"Simulation, demand unchanged",6.0,21.49,22.78,27.22
+"2019 · Fastest daytime hour · Car-free day 2019-02-07 · Simulation, demand x 0.74",February 2019,Fastest daytime hour,Car-free day 2019-02-07,1,"Simulation, demand x 0.74",3.25,12.81,25.31,27.22
+"2020 · Fastest daytime hour · Normal weekdays, Febrero 2020 (training) · Naive profile",February 2020,Fastest daytime hour,"Normal weekdays, Febrero 2020 (training)",19,Naive profile,2.47,15.66,17.95,18.04
+"2020 · Fastest daytime hour · Normal weekdays, Febrero 2020 (training) · Simulation, demand unchanged",February 2020,Fastest daytime hour,"Normal weekdays, Febrero 2020 (training)",19,"Simulation, demand unchanged",6.38,41.78,24.24,18.04
+2020 · Fastest daytime hour · Car-free day 2020-02-06 · Naive profile,February 2020,Fastest daytime hour,Car-free day 2020-02-06,1,Naive profile,5.02,22.41,17.95,21.4
+"2020 · Fastest daytime hour · Car-free day 2020-02-06 · Simulation, demand unchanged",February 2020,Fastest daytime hour,Car-free day 2020-02-06,1,"Simulation, demand unchanged",6.39,36.13,24.24,21.4
+"2020 · Fastest daytime hour · Car-free day 2020-02-06 · Simulation, demand x 0.74",February 2020,Fastest daytime hour,Car-free day 2020-02-06,1,"Simulation, demand x 0.74",6.25,41.82,26.24,21.4
+"2019 · Night speed · Normal weekdays, Febrero 2019 (training) · Naive profile",February 2019,Night speed,"Normal weekdays, Febrero 2019 (training)",19,Naive profile,2.17,12.62,19.11,19.26
+"2019 · Night speed · Normal weekdays, Febrero 2019 (training) · Simulation, demand unchanged",February 2019,Night speed,"Normal weekdays, Febrero 2019 (training)",19,"Simulation, demand unchanged",9.02,46.49,16.77,19.26
+"2019 · Night speed · Normal weekdays, Marzo 2019 (held out) · Naive profile",February 2019,Night speed,"Normal weekdays, Marzo 2019 (held out)",20,Naive profile,2.41,13.98,19.06,18.92
+"2019 · Night speed · Normal weekdays, Marzo 2019 (held out) · Simulation, demand unchanged",February 2019,Night speed,"Normal weekdays, Marzo 2019 (held out)",20,"Simulation, demand unchanged",8.8,45.43,16.77,18.92
+2019 · Night speed · Car-free day 2019-02-07 · Naive profile,February 2019,Night speed,Car-free day 2019-02-07,1,Naive profile,7.53,26.12,19.02,27.22
+"2019 · Night speed · Car-free day 2019-02-07 · Simulation, demand unchanged",February 2019,Night speed,Car-free day 2019-02-07,1,"Simulation, demand unchanged",10.84,39.81,17.35,27.22
+"2019 · Night speed · Car-free day 2019-02-07 · Simulation, demand x 0.74",February 2019,Night speed,Car-free day 2019-02-07,1,"Simulation, demand x 0.74",10.4,44.25,36.02,27.22

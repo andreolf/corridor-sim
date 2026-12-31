@@ -135,7 +135,11 @@ def main() -> None:
     ap.add_argument("--months", nargs="*", help="e.g. Febrero_2019 (default: all)")
     ap.add_argument("--where", default=CORRIDOR_WHERE)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--out", help="output folder (default: data/raw/bitcarrier)")
     a = ap.parse_args()
+    if a.out:
+        global OUT
+        OUT = Path(a.out).resolve()
 
     OUT.mkdir(parents=True, exist_ok=True)
     services = list_services()

@@ -1,0 +1,560 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cs-page { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .cs-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .cs-lede { margin: 0; font-size: var(--cds-font-size-body); max-width: 70ch; }
+  .cs-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+  .cs-tag { display: inline-block; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .cs-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+  .cs-card h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .cs-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .cs-kpi { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: 0; }
+  .cs-kpi small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cs-chart { position: relative; min-height: 300px; }
+  .cs-chart.cs-tall { min-height: 900px; }
+  .cs-chart svg { display: block; width: 100%; }
+  .cs-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cs-chart svg text.cs-strong { fill: var(--color-fg); font-weight: 600; }
+  .cs-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .cs-tip b { font-weight: var(--cds-font-weight-medium); }
+  .cs-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cs-sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .cs-sw.cs-band { height: 10px; opacity: 0.25; }
+  .cs-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-sizing: border-box; border: 2px solid; }
+  .cs-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; }
+  .cs-tablewrap { overflow-x: auto; }
+  .cs-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .cs-table th, .cs-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); }
+  .cs-table th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .cs-table .cs-num { text-align: right; }
+  .cs-note { margin: 0; max-width: 75ch; }
+  .cs-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; }
+  .cs-controls label { display: inline-flex; align-items: center; gap: 6px; }
+  .cs-controls input[type=range] { width: min(260px, 50vw); }
+  .cs-chart.cs-sim { min-height: 280px; }
+  .cs-chart canvas { display: block; width: 100%; }
+  .cs-sw.cs-dash { background: none !important; border-top: 3px dashed; height: 0; }
+</style>
+
+<div class="cs-page">
+  <header id="intro" style="display:grid;gap:var(--cds-gap-sm)">
+    <span><span class="cs-tag">Exploratory · not a forecast</span></span>
+    <h1 class="cs-title">Bogotá corridor model: Phase 1 results</h1>
+    <p class="cs-lede">Verdict: <b>partly</b>. On Av. Caracas (Calle 32–63) a plain time-of-day profile predicts held-out weekdays to within <b data-draw="lede-naive" data-source="heldout_overall" data-field="mae" data-where="rung=Naive%20profile">—</b> km/h, and a volume-delay model only matches it. On the 2019 car-free day Caracas sped up by <b data-draw="lede-caracas" data-source="corridor_screen" data-field="change_pct" data-where="id=AV.CARACAS%202019">—</b>%, against <b data-draw="lede-median" data-source="median_change" data-field="median_change_pct" data-where="year=2019">—</b>% for the median corridor in the city.</p>
+    <p class="cs-muted">The Calle 134 traffic simulation below is exploratory and has not passed the validation tests: on normal weekdays it is less accurate than the plain profile. The Av. Caracas results follow it.</p>
+  </header>
+
+  <section class="cs-card" id="sim-card" data-embeddable>
+    <h2>Calle 134: simulated traffic, normal weekday and car-free day</h2>
+    <p class="cs-muted">Carrera 58 to Carrera 7, both directions, 06:00–20:00. Each dot is a group of ten simulated vehicles; the top lane of each pair runs westbound, the bottom lane eastbound. The car-free run is the same model with demand cut to 0.74 of normal from 05:00 to 19:00. Vehicle numbers are nominal: there are no counts for this street on these dates, only speeds.</p>
+    <div class="cs-row">
+      <div class="cs-legend">
+        <span><i class="cs-dot" data-dot="0" data-fill="1"></i>Moving</span>
+        <span><i class="cs-dot" data-dot="1" data-fill="1"></i>Slow (under 15 km/h)</span>
+      </div>
+      <div class="cs-controls">
+        <button type="button" class="dash-button" id="cs-sim-play" aria-pressed="false">Play / pause</button>
+        <label class="cs-muted">Time <input type="range" id="cs-sim-time" min="0" max="50400" step="30" value="3600" aria-label="Time of day"></label>
+        <label class="cs-muted">Speed
+          <select class="dash-select" id="cs-sim-rate" aria-label="Playback speed">
+            <option value="60">1 min per second</option>
+            <option value="120" selected>2 min per second</option>
+            <option value="300">5 min per second</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="cs-chart cs-sim dash-skeleton" data-draw="sim" data-source="sim_tracks"></div>
+  </section>
+
+  <section class="cs-card" id="sim-speed-card" data-embeddable>
+    <h2>Calle 134: simulated against measured speed</h2>
+    <p class="cs-muted">Mean over the twelve segments, by hour. Measured normal-day speed is the median of 19 weekdays in February 2019; the car-free day is 7 February 2019. The source has no car-free-day data for 12:00.</p>
+    <div class="cs-legend">
+      <span><i class="cs-sw" data-swatch="0"></i>Normal weekday, measured</span>
+      <span><i class="cs-sw cs-dash" data-swatch="0"></i>Normal weekday, simulated</span>
+      <span><i class="cs-sw" data-swatch="1"></i>Car-free day, measured</span>
+      <span><i class="cs-sw cs-dash" data-swatch="1"></i>Car-free day, simulated</span>
+    </div>
+    <div class="cs-chart dash-skeleton" data-draw="sim-speeds" data-source="sim_hourly"></div>
+  </section>
+
+  <section class="cs-card" id="sim-score-card" data-embeddable>
+    <h2>Calle 134: simulation scores</h2>
+    <p class="cs-muted">Daytime error in km/h against the plain weekday profile on the same days. The free-flow rule "fastest daytime hour" was chosen after the 2019 car-free-day speeds had been seen, so the 2019 car-free result is not a clean test; the same model with night speeds as free flow is listed beside it.</p>
+    <div class="cs-tablewrap">
+      <table class="cs-table" data-source="sim_scores" data-row-key="id">
+        <thead><tr>
+          <th data-field="case">Trained on</th>
+          <th data-field="free_flow">Free-flow rule</th>
+          <th data-field="days">Scored on</th>
+          <th data-field="prediction">Prediction</th>
+          <th class="cs-num" data-field="mae">Error, km/h</th>
+          <th class="cs-num" data-field="median_pred">Median predicted, km/h</th>
+          <th class="cs-num" data-field="median_obs">Median measured, km/h</th>
+        </tr></thead>
+        <tbody data-draw="sim-score-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-cards" id="headline">
+    <div class="cs-card" id="kpi-naive" data-embeddable>
+      <p class="cs-kpi-label">Naive profile error, held-out weekdays (Aug–Oct 2019)</p>
+      <p class="cs-kpi"><span class="dash-skeleton" data-draw="kpi-naive" data-source="heldout_overall" data-field="mae" data-where="rung=Naive%20profile">—</span> <small>km/h</small></p>
+    </div>
+    <div class="cs-card" id="kpi-vdf" data-embeddable>
+      <p class="cs-kpi-label">Volume-delay model error, same days</p>
+      <p class="cs-kpi"><span class="dash-skeleton" data-draw="kpi-vdf" data-source="heldout_overall" data-field="mae" data-where="rung=Volume-delay">—</span> <small>km/h</small></p>
+    </div>
+    <div class="cs-card" id="kpi-ratio" data-embeddable>
+      <p class="cs-kpi-label">Model error ÷ naive error (pass line 1.10)</p>
+      <p class="cs-kpi"><span class="dash-skeleton" data-draw="kpi-ratio" data-source="mae_ratio">—</span></p>
+    </div>
+    <div class="cs-card" id="kpi-responded" data-embeddable>
+      <p class="cs-kpi-label">Corridors with unusual speeds on the 2019 car-free day</p>
+      <p class="cs-kpi"><span class="dash-skeleton" data-draw="kpi-responded" data-source="median_change" data-field="responded" data-where="year=2019">—</span> <small>of <span data-draw="kpi-corridors" data-source="median_change" data-field="corridors" data-where="year=2019">—</span></small></p>
+    </div>
+  </section>
+
+  <section class="cs-card" id="profile-card" data-embeddable>
+    <div class="cs-row">
+      <h2>Typical weekday speed by segment</h2>
+      <select class="dash-select" data-draw="segment" aria-label="Segment" data-source="profile"></select>
+    </div>
+    <p class="cs-muted">Median 15-minute speed over 175 normal weekdays, February–October 2019. The volume-delay line is the model fitted on February–July.</p>
+    <div class="cs-legend">
+      <span><i class="cs-sw" data-swatch="0"></i>Median speed</span>
+      <span><i class="cs-sw cs-band" data-swatch="0"></i>25th–75th percentile</span>
+      <span><i class="cs-sw" data-swatch="1"></i>Volume-delay model</span>
+    </div>
+    <div class="cs-chart dash-skeleton" data-draw="profile" data-source="profile"></div>
+  </section>
+
+  <section class="cs-card" id="error-card" data-embeddable>
+    <h2>Prediction error by hour, held-out weekdays</h2>
+    <p class="cs-muted">Mean absolute error in km/h over 63 weekdays, August–October 2019. The model is worst where speeds change fastest, around 05:00–06:00 and late evening.</p>
+    <div class="cs-legend">
+      <span><i class="cs-sw" data-swatch="0"></i>Naive profile</span>
+      <span><i class="cs-sw" data-swatch="1"></i>Volume-delay model</span>
+    </div>
+    <div class="cs-chart dash-skeleton" data-draw="errors" data-source="heldout_by_hour"></div>
+  </section>
+
+  <section class="cs-card" id="carfree-card" data-embeddable>
+    <h2>Car-free days on the Caracas stretch</h2>
+    <p class="cs-muted">Daytime (06:00–20:00). The model was told demand fell to 0.74 or 0.55 of normal, from published city figures. It predicted a large speed-up that the sensors did not record.</p>
+    <div class="cs-tablewrap">
+      <table class="cs-table" data-source="carfree_caracas" data-row-key="id">
+        <thead><tr>
+          <th data-field="day">Day</th>
+          <th data-field="prediction">Prediction</th>
+          <th class="cs-num" data-field="mae">Error, km/h</th>
+          <th class="cs-num" data-field="median_predicted">Median predicted, km/h</th>
+          <th class="cs-num" data-field="median_observed">Median observed, km/h</th>
+        </tr></thead>
+        <tbody data-draw="carfree-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cs-card" id="corridor-card" data-embeddable>
+    <h2>Car-free days: speed change by corridor</h2>
+    <p class="cs-muted">Daytime speed on the car-free day against the same month's weekday profile, hourly data. Av. Caracas is marked in bold. Corridors with fewer than four segments are left out.</p>
+    <div class="cs-legend">
+      <span><i class="cs-dot" data-dot="0" data-fill="1"></i>7 Feb 2019, unusual day</span>
+      <span><i class="cs-dot" data-dot="0"></i>7 Feb 2019, within normal range</span>
+      <span><i class="cs-dot" data-dot="1" data-fill="1"></i>6 Feb 2020, unusual day</span>
+      <span><i class="cs-dot" data-dot="1"></i>6 Feb 2020, within normal range</span>
+    </div>
+    <div class="cs-chart cs-tall dash-skeleton" data-draw="corridors" data-source="corridor_screen"></div>
+  </section>
+
+  <details id="notes">
+    <summary>What these numbers are and are not</summary>
+    <p class="cs-note">Speeds are from the Secretaría Distrital de Movilidad's Bitcarrier Wi-Fi/Bluetooth sensors (CC-BY-4.0). Nothing here is calibrated or a forecast. "Unusual day" means the car-free day's error against the weekday profile was above the 95th percentile of normal weekdays; it includes corridors that were slower. No vehicle counts from 2019 exist publicly for this stretch, so the model's demand is a ratio fitted from speeds, not a number of vehicles.</p>
+  </details>
+</div>
+
+<script>
+  dash.calc('mae_ratio', {
+    inputs: ['heldout_overall'],
+    title: 'Model error ÷ naive error',
+    description: 'Held-out mean absolute error of the volume-delay model divided by the naive profile\'s.',
+    fn: (overall) => {
+      const naive = overall.find((r) => r.rung === 'Naive profile');
+      const model = overall.find((r) => r.rung === 'Volume-delay');
+      return naive && model ? +model.mae / +naive.mae : null;
+    },
+  });
+  dash.calc('median_change', {
+    inputs: ['corridor_screen'],
+    title: 'Car-free-day response across corridors',
+    description: 'Per car-free day: corridors screened, how many were unusual, and the median speed change.',
+    fn: (screen) => [2019, 2020].map((year) => {
+      const rows = screen.filter((r) => +r.year === year);
+      return {
+        year,
+        corridors: rows.length,
+        responded: rows.filter((r) => r.responded === 'True').length,
+        median_change_pct: d3.median(rows, (r) => +r.change_pct),
+      };
+    }),
+  });
+
+  const ready = (el, g) => {
+    if (g.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (g.status === 'ok') return true;
+    el.textContent = g.status === 'error' ? 'This part failed to load.' : '—';
+    return false;
+  };
+  const number = (name, source, pick, fmt) => dash.draw(name, (el) => {
+    const g = dash.data(source);
+    if (!ready(el, g)) return;
+    const v = pick(g.data);
+    el.textContent = v == null || Number.isNaN(v) ? '—' : fmt(v);
+  });
+  const f2 = d3.format('.2f'), f1 = d3.format('.1f'), signed = d3.format('+.1f');
+  const rung = (name) => (rows) => { const r = rows.find((x) => x.rung === name); return r ? +r.mae : null; };
+  const year19 = (field) => (rows) => { const r = rows.find((x) => +x.year === 2019); return r ? +r[field] : null; };
+  number('lede-naive', 'heldout_overall', rung('Naive profile'), f2);
+  number('kpi-naive', 'heldout_overall', rung('Naive profile'), f2);
+  number('kpi-vdf', 'heldout_overall', rung('Volume-delay'), f2);
+  number('kpi-ratio', 'mae_ratio', (v) => v, f2);
+  number('lede-caracas', 'corridor_screen', (rows) => { const r = rows.find((x) => x.id === 'AV.CARACAS 2019'); return r ? +r.change_pct : null; }, signed);
+  number('lede-median', 'median_change', year19('median_change_pct'), signed);
+  number('kpi-responded', 'median_change', year19('responded'), d3.format('d'));
+  number('kpi-corridors', 'median_change', year19('corridors'), d3.format('d'));
+
+  document.querySelectorAll('[data-swatch]').forEach((el) => { el.style.background = dash.colors[+el.dataset.swatch]; el.style.borderColor = dash.colors[+el.dataset.swatch]; });
+  document.querySelectorAll('[data-dot]').forEach((el) => {
+    const c = dash.colors[+el.dataset.dot];
+    el.style.borderColor = c;
+    el.style.background = el.dataset.fill ? c : 'transparent';
+  });
+
+  const tipFor = (el) => {
+    const tip = document.createElement('div');
+    tip.className = 'cs-tip';
+    tip.hidden = true;
+    el.appendChild(tip);
+    return {
+      show(x, y, lines) {
+        tip.replaceChildren(...lines.map(([label, value]) => {
+          const row = document.createElement('div');
+          const b = document.createElement('b');
+          b.textContent = value;
+          row.append(label ? label + ' ' : '', b);
+          return row;
+        }));
+        tip.hidden = false;
+        const w = tip.offsetWidth, h = tip.offsetHeight;
+        tip.style.left = Math.max(0, Math.min(el.clientWidth - w, x + 12)) + 'px';
+        tip.style.top = Math.max(0, y - h - 8) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+  const hhmm = (min) => String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+  const axes = (svg, x, y, m, W, H, xTicks, xFmt, yLabel) => {
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(xTicks).tickFormat(xFmt).tickSize(0).tickPadding(8))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickPadding(6))
+      .call((g) => g.select('.domain').remove())
+      .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('text').attr('x', m.l).attr('y', 12).text(yLabel);
+  };
+
+  window.csSegment = null;
+  dash.draw('segment', (sel) => {
+    const g = dash.data('profile');
+    const names = g.status === 'ok'
+      ? Array.from(d3.rollup(g.data, (v) => +v[0].seg_order, (r) => r.segment)).sort((a, b) => a[1] - b[1]).map((d) => d[0])
+      : [];
+    sel.replaceChildren(...names.map((n) => new Option(n)));
+    if (names.length && !names.includes(window.csSegment)) window.csSegment = names[0];
+    if (window.csSegment) sel.value = window.csSegment;
+    sel.onchange = () => { window.csSegment = sel.value; dash.draw('profile'); };
+  });
+
+  dash.draw('profile', (el) => {
+    const g = dash.data('profile');
+    el.replaceChildren();
+    if (!ready(el, g)) return;
+    const seg = window.csSegment || g.data[0].segment;
+    const rows = g.data.filter((r) => r.segment === seg).map((r) => ({
+      t: +r.tod_min, med: +r.speed_median, lo: +r.speed_p25, hi: +r.speed_p75, model: +r.speed_vdf,
+    })).sort((a, b) => a.t - b.t);
+    const W = el.clientWidth || 600, H = 300, m = { t: 22, r: 14, b: 28, l: 34 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Typical weekday speed through the day for ' + seg);
+    const x = d3.scaleLinear([0, 1440], [m.l, W - m.r]);
+    const y = d3.scaleLinear([0, 50], [H - m.b, m.t]);
+    const step = W < 520 ? 360 : 180;
+    axes(svg, x, y, m, W, H, d3.range(0, 1441, step), (d) => String(d / 60).padStart(2, '0') + ':00', 'km/h');
+    svg.append('path').datum(rows).attr('d', d3.area().x((d) => x(d.t)).y0((d) => y(d.lo)).y1((d) => y(d.hi)))
+      .style('fill', dash.colors[0]).style('opacity', 0.2);
+    svg.append('path').datum(rows).attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.model)))
+      .style('fill', 'none').style('stroke', dash.colors[1]).style('stroke-width', 2);
+    svg.append('path').datum(rows).attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.med)))
+      .style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const tip = tipFor(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        const sx = px * (W / (svg.node().clientWidth || W));
+        const d = rows[Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(sx) / 15)))];
+        rule.attr('x1', x(d.t)).attr('x2', x(d.t)).style('display', null);
+        tip.show(px, py, [['', hhmm(d.t)], ['Median', f1(d.med) + ' km/h'], ['Middle half', f1(d.lo) + '–' + f1(d.hi)], ['Model', f1(d.model) + ' km/h']]);
+      })
+      .on('pointerleave', () => { rule.style('display', 'none'); tip.hide(); });
+  });
+
+  dash.draw('errors', (el) => {
+    const g = dash.data('heldout_by_hour');
+    el.replaceChildren();
+    if (!ready(el, g)) return;
+    const rows = g.data.map((r) => ({ h: +r.hour, naive: +r.naive_mae, model: +r.vdf_mae })).sort((a, b) => a.h - b.h);
+    const W = el.clientWidth || 600, H = 280, m = { t: 22, r: 14, b: 28, l: 34 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Prediction error by hour of day for the naive profile and the volume-delay model');
+    const x = d3.scaleLinear([0, 23], [m.l, W - m.r]);
+    const y = d3.scaleLinear([0, Math.ceil(d3.max(rows, (d) => Math.max(d.naive, d.model)))], [H - m.b, m.t]);
+    axes(svg, x, y, m, W, H, d3.range(0, 24, W < 520 ? 6 : 3), (d) => String(d).padStart(2, '0') + ':00', 'km/h');
+    [['model', 1], ['naive', 0]].forEach(([key, c]) => {
+      svg.append('path').datum(rows).attr('d', d3.line().x((d) => x(d.h)).y((d) => y(d[key])))
+        .style('fill', 'none').style('stroke', dash.colors[c]).style('stroke-width', 2);
+    });
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const tip = tipFor(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        const sx = px * (W / (svg.node().clientWidth || W));
+        const d = rows[Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(sx))))];
+        rule.attr('x1', x(d.h)).attr('x2', x(d.h)).style('display', null);
+        tip.show(px, py, [['', String(d.h).padStart(2, '0') + ':00'], ['Naive', f2(d.naive) + ' km/h'], ['Model', f2(d.model) + ' km/h']]);
+      })
+      .on('pointerleave', () => { rule.style('display', 'none'); tip.hide(); });
+  });
+
+  dash.draw('carfree-rows', (body) => {
+    const g = dash.data('carfree_caracas');
+    body.replaceChildren();
+    if (g.status !== 'ok') return;
+    g.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.id);
+      [[r.day, ''], [r.prediction, ''], [f2(+r.mae), 'cs-num'], [f1(+r.median_predicted), 'cs-num'], [f1(+r.median_observed), 'cs-num']]
+        .forEach(([text, cls]) => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          if (cls) td.className = cls;
+          tr.appendChild(td);
+        });
+      body.appendChild(tr);
+    });
+  });
+
+  dash.draw('corridors', (el) => {
+    const g = dash.data('corridor_screen');
+    el.replaceChildren();
+    if (!ready(el, g)) return;
+    const rows = g.data.map((r) => ({
+      corridor: r.corridor, year: +r.year, change: +r.change_pct, responded: r.responded === 'True',
+      profile: +r.profile_speed, observed: +r.observed_speed,
+    }));
+    const order = Array.from(d3.rollup(rows, (v) => d3.mean(v, (d) => d.change), (d) => d.corridor))
+      .sort((a, b) => b[1] - a[1]).map((d) => d[0]);
+    const W = el.clientWidth || 600, rowH = 18, m = { t: 26, r: 16, b: 34, l: 118 };
+    const H = m.t + m.b + rowH * order.length;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Change in daytime speed on the 2019 and 2020 car-free days for each corridor');
+    const ext = d3.extent(rows, (d) => d.change);
+    const x = d3.scaleLinear([Math.floor(ext[0] / 5) * 5, Math.ceil(ext[1] / 5) * 5], [m.l, W - m.r]);
+    const y = d3.scalePoint(order, [m.t + rowH / 2, H - m.b - rowH / 2]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(W < 520 ? 4 : 8).tickFormat((d) => (d > 0 ? '+' : '') + d + '%').tickSize(-(H - m.t - m.b)).tickPadding(8))
+      .call((s) => s.select('.domain').remove())
+      .call((s) => s.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('g').selectAll('text').data(order).join('text')
+      .attr('x', m.l - 10).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end')
+      .attr('class', (d) => (d === 'AV.CARACAS' ? 'cs-strong' : null)).text((d) => d);
+    const byCorridor = d3.group(rows, (d) => d.corridor);
+    svg.append('g').selectAll('line').data(order.filter((c) => byCorridor.get(c).length === 2)).join('line')
+      .attr('x1', (c) => x(byCorridor.get(c)[0].change)).attr('x2', (c) => x(byCorridor.get(c)[1].change))
+      .attr('y1', (c) => y(c)).attr('y2', (c) => y(c)).style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 1.5);
+    const tip = tipFor(el);
+    const colour = (d) => dash.colors[d.year === 2019 ? 0 : 1];
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (d) => x(d.change)).attr('cy', (d) => y(d.corridor)).attr('r', 5)
+      .style('stroke', colour).style('stroke-width', 2)
+      .style('fill', (d) => (d.responded ? colour(d) : 'var(--color-panel)'))
+      .on('pointermove', (ev, d) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.show(px, py, [['', d.corridor + ', ' + d.year], ['Change', signed(d.change) + '%'],
+          ['Speed', f1(d.profile) + ' → ' + f1(d.observed) + ' km/h'], ['', d.responded ? 'Unusual day' : 'Within normal range']]);
+      })
+      .on('pointerleave', () => tip.hide());
+  });
+  // ---- Calle 134 simulation (exploratory)
+  const SIM_STEP = 30, SIM_T0 = 6 * 3600, SIM_SPAN = 14 * 3600;
+  window.csSim = window.csSim || { t: 3600, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, rate: 120, frame: 0 };
+  dash.draw('sim', (el) => {
+    const g = dash.data('sim_tracks');
+    const nodesData = dash.data('sim_hourly');
+    cancelAnimationFrame(window.csSim.frame);
+    el.replaceChildren();
+    if (!ready(el, g)) return;
+    const state = window.csSim;
+    // Vehicles bucketed by 30-second step, per scenario.
+    const steps = SIM_SPAN / SIM_STEP;
+    const buckets = { normal: Array.from({ length: steps + 1 }, () => []), carfree: Array.from({ length: steps + 1 }, () => []) };
+    let total = 1;
+    g.data.forEach((r) => {
+      const pos = String(r.pos).split(' ').map(Number);
+      const k0 = +r.k0, west = r.direction === 'westbound';
+      total = Math.max(total, pos[pos.length - 1]);
+      const b = buckets[r.scenario];
+      if (!b) return;
+      for (let i = 0; i < pos.length - 1; i++) if (b[k0 + i]) b[k0 + i].push([pos[i], pos[i + 1], west]);
+    });
+    // Carrera positions, read from the eastbound segments (Carrera 58 at the left).
+    const marks = [];
+    if (nodesData.status === 'ok') {
+      const segs = Array.from(d3.group(nodesData.data.filter((r) => r.direction === 'eastbound'), (r) => +r.seg_order))
+        .sort((a, b) => a[0] - b[0]).map((d) => d[1][0]);
+      let at = 0;
+      segs.forEach((r, i) => {
+        if (i === 0) marks.push([0, r.segment.split(' to ')[0]]);
+        at += +r.length_m;
+        marks.push([at, r.segment.split(' to ')[1]]);
+      });
+      if (marks.length) total = Math.max(total, marks[marks.length - 1][0]);
+    }
+    const W = el.clientWidth || 600, H = 280, dpr = window.devicePixelRatio || 1;
+    const canvas = document.createElement('canvas');
+    canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + 'px';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Animation of simulated vehicles on Calle 134 for a normal weekday and for the car-free day');
+    el.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const css = getComputedStyle(el);
+    const fg = css.color, muted = css.getPropertyValue('--color-fg-muted').trim() || fg;
+    const line = css.getPropertyValue('--color-border-line').trim() || '#ccc';
+    const font = css.fontFamily;
+    const pad = { l: 12, r: 12 };
+    const xOf = (p, west) => pad.l + (W - pad.l - pad.r) * (west ? 1 - p / total : p / total);
+    const panels = [['normal', 'Normal weekday', 46], ['carfree', 'Car-free day, demand × 0.74', 166]];
+    const slider = document.getElementById('cs-sim-time');
+    const paint = () => {
+      ctx.clearRect(0, 0, W, H);
+      const k = Math.min(steps - 1, Math.floor(state.t / SIM_STEP)), f = state.t / SIM_STEP - k;
+      const sec = SIM_T0 + state.t;
+      ctx.font = '600 15px ' + font; ctx.fillStyle = fg; ctx.textAlign = 'right';
+      ctx.fillText(hhmm(Math.floor(sec / 60)), W - pad.r, 18);
+      panels.forEach(([key, label, top]) => {
+        ctx.font = '13px ' + font; ctx.fillStyle = fg; ctx.textAlign = 'left';
+        ctx.fillText(label, pad.l, top - 12);
+        ctx.strokeStyle = line; ctx.lineWidth = 1;
+        [top, top + 22, top + 44].forEach((yy) => { ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke(); });
+        ctx.font = '11px ' + font; ctx.fillStyle = muted;
+        marks.forEach(([p, name], i) => {
+          const x = xOf(p, false);
+          ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + 50); ctx.stroke();
+          const narrow = i > 0 && (p - marks[i - 1][0]) / total * W < 34;
+          ctx.textAlign = i === 0 ? 'left' : i === marks.length - 1 ? 'right' : 'center';
+          if (!narrow || i === marks.length - 1) ctx.fillText(name, x, top + 62);
+        });
+        buckets[key][k].forEach(([a, b, west]) => {
+          const slow = (b - a) / SIM_STEP * 3.6 < 15;
+          ctx.fillStyle = dash.colors[slow ? 1 : 0];
+          ctx.beginPath();
+          ctx.arc(xOf(a + (b - a) * f, west), top + (west ? 11 : 33), 2.6, 0, 2 * Math.PI);
+          ctx.fill();
+        });
+      });
+    };
+    let last = null;
+    const tick = (now) => {
+      if (state.playing && last != null) {
+        state.t += (now - last) / 1000 * state.rate;
+        if (state.t >= SIM_SPAN - SIM_STEP) state.t = 0;
+        if (slider) slider.value = Math.round(state.t);
+      }
+      last = now;
+      paint();
+      state.frame = requestAnimationFrame(tick);
+    };
+    const play = document.getElementById('cs-sim-play'), rate = document.getElementById('cs-sim-rate');
+    if (play) { play.setAttribute('aria-pressed', String(state.playing)); play.onclick = () => { state.playing = !state.playing; play.setAttribute('aria-pressed', String(state.playing)); }; }
+    if (slider) { slider.value = Math.round(state.t); slider.oninput = () => { state.t = Math.min(SIM_SPAN - SIM_STEP, +slider.value); }; }
+    if (rate) { rate.value = String(state.rate); rate.onchange = () => { state.rate = +rate.value; }; }
+    state.frame = requestAnimationFrame(tick);
+  });
+
+  dash.draw('sim-speeds', (el) => {
+    const g = dash.data('sim_hourly');
+    el.replaceChildren();
+    if (!ready(el, g)) return;
+    const keys = [['measured_normal', 0, false, 'Normal, measured'], ['sim_normal', 0, true, 'Normal, simulated'],
+      ['measured_carfree', 1, false, 'Car-free, measured'], ['sim_carfree', 1, true, 'Car-free, simulated']];
+    const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
+    const rows = d3.range(6, 20).map((h) => {
+      const at = g.data.filter((r) => +r.hour === h);
+      const out = { h };
+      keys.forEach(([key]) => { const vals = at.map((r) => num(r[key])).filter((v) => v != null); out[key] = vals.length ? d3.mean(vals) : null; });
+      return out;
+    });
+    const W = el.clientWidth || 600, H = 300, m = { t: 22, r: 14, b: 28, l: 34 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Mean speed on Calle 134 by hour: measured and simulated, normal weekday and car-free day');
+    const x = d3.scaleLinear([6, 19], [m.l, W - m.r]);
+    const y = d3.scaleLinear([0, 40], [H - m.b, m.t]);
+    axes(svg, x, y, m, W, H, d3.range(6, 20, W < 520 ? 3 : 1), (d) => String(d).padStart(2, '0') + ':00', 'km/h');
+    keys.forEach(([key, c, dashed]) => {
+      svg.append('path').datum(rows).attr('d', d3.line().defined((d) => d[key] != null).x((d) => x(d.h)).y((d) => y(d[key])))
+        .style('fill', 'none').style('stroke', dash.colors[c]).style('stroke-width', 2).style('stroke-dasharray', dashed ? '5 4' : null);
+    });
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const tip = tipFor(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev, el);
+        const sx = px * (W / (svg.node().clientWidth || W));
+        const d = rows[Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(sx)) - 6))];
+        rule.attr('x1', x(d.h)).attr('x2', x(d.h)).style('display', null);
+        tip.show(px, py, [['', String(d.h).padStart(2, '0') + ':00']].concat(keys.map(([key, , , label]) => [label, d[key] == null ? 'no data' : f1(d[key]) + ' km/h'])));
+      })
+      .on('pointerleave', () => { rule.style('display', 'none'); tip.hide(); });
+  });
+
+  dash.draw('sim-score-rows', (body) => {
+    const g = dash.data('sim_scores');
+    body.replaceChildren();
+    if (g.status !== 'ok') return;
+    g.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.id);
+      [[r.case, ''], [r.free_flow, ''], [r.days, ''], [r.prediction, ''], [f2(+r.mae), 'cs-num'], [f1(+r.median_pred), 'cs-num'], [f1(+r.median_obs), 'cs-num']]
+        .forEach(([text, cls]) => {
+          const td = document.createElement('td');
+          td.textContent = text;
+          if (cls) td.className = cls;
+          tr.appendChild(td);
+        });
+      body.appendChild(tr);
+    });
+  });
+</script>

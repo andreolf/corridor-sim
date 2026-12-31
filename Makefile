@@ -1,9 +1,9 @@
 # One command re-runs the pipeline from raw downloads to figures: `make all`.
 # `ingest` re-downloads only what is missing (about 2 GB on a first run).
 
-.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen test
+.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim dashboard-data test
 
-all: ingest baseline vdf evaluate perturbed screen
+all: ingest baseline vdf evaluate perturbed screen sim
 
 ingest:
 	uv run python src/ingest/bitcarrier.py
@@ -28,6 +28,16 @@ perturbed:
 # Car-free-day screen across all corridors (naive profile only).
 screen:
 	PYTHONPATH=src uv run python src/model/carfree_screen.py
+
+# Exploratory UXsim simulation of Calle 134 (downloads its speeds first).
+sim:
+	uv run python src/ingest/bitcarrier.py --months Febrero_2019 Marzo_2019 Febrero_2020 \
+		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
+	PYTHONPATH=src uv run python src/model/uxsim_cl134.py
+
+# Tables read by the results page (dashboard/index.html).
+dashboard-data:
+	PYTHONPATH=src uv run python dashboard/export.py
 
 # Runs until stopped. Not part of `all`.
 archive-gtfs-rt:
