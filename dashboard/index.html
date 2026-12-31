@@ -453,6 +453,15 @@
     const fg = css.color, muted = css.getPropertyValue('--color-fg-muted').trim() || fg;
     const line = css.getPropertyValue('--color-border-line').trim() || '#ccc';
     const font = css.fontFamily;
+    // Canvas cannot paint CSS variables, so resolve the series colours first.
+    const dotColours = [0, 1].map((i) => {
+      const probe = document.createElement('i');
+      probe.style.color = dash.colors[i];
+      el.appendChild(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
     const pad = { l: 12, r: 12 };
     const xOf = (p, west) => pad.l + (W - pad.l - pad.r) * (west ? 1 - p / total : p / total);
     const panels = [['normal', 'Normal weekday', 46], ['carfree', 'Car-free day, demand × 0.74', 166]];
@@ -478,7 +487,7 @@
         });
         buckets[key][k].forEach(([a, b, west]) => {
           const slow = (b - a) / SIM_STEP * 3.6 < 15;
-          ctx.fillStyle = dash.colors[slow ? 1 : 0];
+          ctx.fillStyle = dotColours[slow ? 1 : 0];
           ctx.beginPath();
           ctx.arc(xOf(a + (b - a) * f, west), top + (west ? 11 : 33), 2.6, 0, 2 * Math.PI);
           ctx.fill();
