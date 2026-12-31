@@ -53,3 +53,13 @@ def test_simulation_reproduces_the_curve_speeds():
     sim, _ = simulate(params, lengths)
     gap = (sim - curve_speed(params))[list(range(6, 20))].abs().stack().mean()
     assert gap < 1.5
+
+
+def test_retest_verdict_follows_the_plan():
+    from model.cl134_retest import verdict
+    assert verdict(2.6, 11.0, 2.4, 10.0) == ("Pass", False)
+    assert verdict(2.9, 14.0, 2.4, 10.0) == ("Marginal", False)
+    assert verdict(3.1, 14.0, 2.4, 10.0) == ("Fail", False)
+    # Naive above 12%: drift, so the ratio alone decides.
+    assert verdict(2.6, 16.0, 2.4, 14.0) == ("Pass", True)
+    assert verdict(2.9, 16.0, 2.4, 14.0) == ("Marginal", True)

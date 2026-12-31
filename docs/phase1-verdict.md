@@ -252,8 +252,39 @@ rung adds nothing) the volume-delay curve is the model on this corridor. A
 simulator would earn its place only with data that fixes queues: counts and
 signal timings.
 
+**6. Calle 134 clean re-test (2026-12-31): marginal, just short of a pass.**
+Plan in `cl134-retest-plan.md`, written before the data was downloaded;
+results in `cl134-retest-results.md`. The model of item 5 was frozen and
+scored, with nothing refitted, on 134 normal weekdays from April to October
+2019 that it had never touched.
+
+- Daytime: 3.09 km/h against 2.80 for the naive profile, a ratio of 1.102.
+  The pass line is 1.10, so this is marginal by two thousandths. The naive
+  profile's own MAPE is 16%, above the plan's 12%, so by the plan this is
+  drift and the ratio decided.
+- The ratio is stable month by month (1.08 to 1.13), so the model does not
+  degrade faster than the naive profile as the months move away from
+  February. Both get worse together: the naive error rises from 2.41 in
+  March to 2.80 over April to October.
+- All day (not deciding): 6.18 against 3.38. The model is poor at night,
+  because its free-flow speed is the fastest daytime hour and night speeds
+  are higher. It should not be used outside 06:00 to 20:00.
+- The "June 2019" file holds only 9 usable June 2019 weekdays for this
+  street; the rest of the file is June 2020, as already found for Av.
+  Caracas.
+
+This confirms the March figure on clean data: on normal days the curve is
+about 10% worse than simply replaying February. It is still a normal-day
+result only, and nothing here is calibrated.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the
 result documents. `make test` runs the tests. Dependencies are pinned in
 `uv.lock`.
+
+`make all` was run end to end on 2026-12-31 (about two and a half minutes):
+every step finished without error and every generated result document came
+out identical to the committed one. The raw downloads were already on disk
+and were reused, so that run did not re-test a first download from the
+source (about 2 GB).
