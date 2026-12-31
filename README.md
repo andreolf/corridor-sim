@@ -1,0 +1,87 @@
+# corridor-sim
+
+An open, reproducible traffic model of one Bogotá corridor, built only on
+public data. Working name; nothing here is a product.
+
+**Status: exploratory.** Nothing in this repository is a forecast or a
+calibrated model. Phase 1 asked one question and the answer was "partly".
+
+## The question
+
+> Can a simple model of Av. Caracas reproduce a normal weekday's measured
+> speeds using only public data, and respond correctly to a day that is not
+> normal?
+
+## What was found
+
+Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
+
+- **Normal weekdays, Av. Caracas (Calle 32–63).** A plain time-of-day
+  profile predicts held-out weekdays (August–October 2019) with a mean
+  absolute error of 3.15 km/h. A volume-delay model fitted from speeds
+  scores 3.38 km/h: it matches the profile and adds nothing.
+- **Car-free days, Av. Caracas.** Speeds on this stretch barely changed on
+  the 2019 and 2020 car-free days, so those days could not test a model.
+  Told that demand fell, the volume-delay model predicted a large speed-up
+  that the sensors did not record.
+- **Other corridors.** On the 2019 car-free day most corridors in the city
+  did speed up (median +13%); Av. Caracas was near the bottom (+5.7%).
+  See [docs/car-free-day-screen.md](docs/car-free-day-screen.md).
+- **Calle 134 simulation.** A first UXsim corridor on the street that
+  responded most. On normal weekdays it is clearly worse than the plain
+  profile (6.20 against 2.41 km/h). It beats the profile on the 2019
+  car-free day (3.25 against 7.53 km/h), but that is not a clean test, and
+  it does not beat it on the 2020 one. See
+  [docs/cl134-simulation.md](docs/cl134-simulation.md).
+- **What is missing.** Vehicle counts for the same dates as the speeds, and
+  signal timings. Neither was found in public sources. See
+  [docs/data-audit.md](docs/data-audit.md).
+
+The pass and fail cut-offs were written down before fitting, in
+[docs/validation-plan.md](docs/validation-plan.md).
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/); it fetches Python 3.11 and the
+pinned dependencies.
+
+```bash
+uv sync
+make test    # unit tests
+make all     # download the raw data and re-run every step
+```
+
+`make all` downloads about 2 GB of speed data from the city's open-data
+services and takes a while. Single steps: `make ingest`, `baseline`, `vdf`,
+`evaluate`, `perturbed`, `screen`, `sim`. Raw downloads go to `data/raw/`
+and are not kept in this repository.
+
+## Layout
+
+```
+src/ingest/   one download script per source
+src/model/    baseline profile, volume-delay model, scoring, Calle 134 simulation
+docs/         data audit, validation plan, results, verdict
+dashboard/    tables and page source for the results page
+tests/
+```
+
+## Data and attribution
+
+Speeds are from the **Secretaría Distrital de Movilidad de Bogotá** (SDM):
+the "Velocidades Bitcarrier" Wi-Fi/Bluetooth travel-speed datasets and
+supporting layers, published as open data at
+[datos.movilidadbogota.gov.co](https://datos.movilidadbogota.gov.co) under
+the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+licence. Source URLs, download dates and known defects are recorded in
+[docs/data-audit.md](docs/data-audit.md).
+
+The tables in `dashboard/data/` and the numbers in `docs/` are derived from
+that data by the code in this repository (medians, errors, model output).
+They are changed from the original and are not endorsed by the SDM. If you
+reuse them, credit the SDM as the source of the underlying speeds.
+
+## Licence
+
+Code: [MIT](LICENSE). Data derived from SDM open data: CC BY 4.0, with the
+attribution above.
