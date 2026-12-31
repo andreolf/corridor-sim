@@ -1,9 +1,9 @@
 # One command re-runs the pipeline from raw downloads to figures: `make all`.
 # `ingest` re-downloads only what is missing (about 2 GB on a first run).
 
-.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim dashboard-data test
+.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim retest dashboard-data test
 
-all: ingest baseline vdf evaluate perturbed screen sim
+all: ingest baseline vdf evaluate perturbed screen sim retest
 
 ingest:
 	uv run python src/ingest/bitcarrier.py
@@ -34,6 +34,13 @@ sim:
 	uv run python src/ingest/bitcarrier.py --months Febrero_2019 Marzo_2019 Febrero_2020 \
 		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
 	PYTHONPATH=src uv run python src/model/uxsim_cl134.py
+
+# Clean re-test of the frozen Calle 134 model (docs/cl134-retest-plan.md).
+retest:
+	uv run python src/ingest/bitcarrier.py --months Abril_2019 Mayo_2019 Junio_2019 Julio_2019 \
+		Agosto_2019 Septiembre_2019 Octubre_2019 \
+		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
+	PYTHONPATH=src uv run python src/model/cl134_retest.py
 
 # Tables read by the results page (dashboard/index.html).
 dashboard-data:

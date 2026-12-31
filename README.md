@@ -35,6 +35,10 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
   simulator takes its link speeds from a fitted volume-delay curve, so it
   adds no predictive power of its own. See
   [docs/cl134-simulation.md](docs/cl134-simulation.md).
+- **Clean re-test.** With the pass marks written down first, the frozen
+  Calle 134 model was scored on April to October 2019, months it had never
+  touched: 3.09 against 2.80 km/h, a ratio of 1.102 where a pass is 1.10.
+  Marginal. See [docs/cl134-retest-results.md](docs/cl134-retest-results.md).
 - **What is missing.** Vehicle counts for the same dates as the speeds, and
   signal timings. Neither was found in public sources. See
   [docs/data-audit.md](docs/data-audit.md).

@@ -315,3 +315,20 @@ direction, 249 m to 1,268 m long.
   average value each, no hourly profile. Not used.
 - The manifest entry for February 2020 was rebuilt from the files after a
   concurrent download overwrote it.
+
+## Addendum 2026-12-31: Calle 134 speeds, April to October 2019
+
+Downloaded for the clean re-test (`cl134-retest-plan.md`) with
+`src/ingest/bitcarrier.py --where "NAME_FROM='CL134'"`, same source and
+licence (CC BY 4.0) as above. Rows per monthly service: April 20,708; May
+33,542; June 38,970; July 75,475; August 40,801; September 39,839; October
+39,959. Download times and URLs are in
+`data/raw/bitcarrier_cl134/manifest.json`.
+
+Gaps and defects, none filled:
+
+- April has about half the rows of a full month.
+- The "June 2019" service yields only 9 usable June 2019 weekdays for this
+  street; as on Av. Caracas, about half of the file is dated June 2020.
+- The July service has almost twice the rows of a month and spills into
+  August; rows are kept by their own timestamp and de-duplicated.
