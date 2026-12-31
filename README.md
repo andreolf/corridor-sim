@@ -27,11 +27,13 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
 - **Other corridors.** On the 2019 car-free day most corridors in the city
   did speed up (median +13%); Av. Caracas was near the bottom (+5.7%).
   See [docs/car-free-day-screen.md](docs/car-free-day-screen.md).
-- **Calle 134 simulation.** A first UXsim corridor on the street that
-  responded most. On normal weekdays it is clearly worse than the plain
-  profile (6.20 against 2.41 km/h). It beats the profile on the 2019
-  car-free day (3.25 against 7.53 km/h), but that is not a clean test, and
-  it does not beat it on the 2020 one. See
+- **Calle 134 simulation.** A UXsim corridor on the street that responded
+  most. On held-out normal weekdays it misses by 2.73 km/h against 2.41 for
+  the plain profile (the first version missed by 6.20). On the 2019
+  car-free day it beats the profile (4.58 against 7.53 km/h), but that is
+  not a clean test, and on the 2020 one it only equals it (5.02 both). The
+  simulator takes its link speeds from a fitted volume-delay curve, so it
+  adds no predictive power of its own. See
   [docs/cl134-simulation.md](docs/cl134-simulation.md).
 - **What is missing.** Vehicle counts for the same dates as the speeds, and
   signal timings. Neither was found in public sources. See

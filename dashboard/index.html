@@ -44,12 +44,12 @@
     <span><span class="cs-tag">Exploratory · not a forecast</span></span>
     <h1 class="cs-title">Bogotá corridor model: Phase 1 results</h1>
     <p class="cs-lede">Verdict: <b>partly</b>. On Av. Caracas (Calle 32–63) a plain time-of-day profile predicts held-out weekdays to within <b data-draw="lede-naive" data-source="heldout_overall" data-field="mae" data-where="rung=Naive%20profile">—</b> km/h, and a volume-delay model only matches it. On the 2019 car-free day Caracas sped up by <b data-draw="lede-caracas" data-source="corridor_screen" data-field="change_pct" data-where="id=AV.CARACAS%202019">—</b>%, against <b data-draw="lede-median" data-source="median_change" data-field="median_change_pct" data-where="year=2019">—</b>% for the median corridor in the city.</p>
-    <p class="cs-muted">The Calle 134 traffic simulation below is exploratory and has not passed the validation tests: on normal weekdays it is less accurate than the plain profile. The Av. Caracas results follow it.</p>
+    <p class="cs-muted">The Calle 134 traffic simulation below is exploratory. Its second version comes close to the plain profile on normal weekdays (2.73 against 2.41 km/h on held-out days; the first version missed by 6.20), which is marginal on the validation plan's test, not a pass. The Av. Caracas results follow it.</p>
   </header>
 
   <section class="cs-card" id="sim-card" data-embeddable>
     <h2>Calle 134: simulated traffic, normal weekday and car-free day</h2>
-    <p class="cs-muted">Carrera 58 to Carrera 7, both directions, 06:00–20:00. Each dot is a group of ten simulated vehicles; the top lane of each pair runs westbound, the bottom lane eastbound. The car-free run is the same model with demand cut to 0.74 of normal from 05:00 to 19:00. Vehicle numbers are nominal: there are no counts for this street on these dates, only speeds.</p>
+    <p class="cs-muted">Carrera 58 to Carrera 7, both directions, 06:00–20:00. Each dot is a group of ten simulated vehicles; the top lane of each pair runs westbound, the bottom lane eastbound. Each hour, every stretch runs at the speed a fitted volume-delay curve gives for that hour's demand; the simulator moves the vehicles and adds no prediction of its own. The car-free run is the same model with demand cut to 0.74 of normal from 05:00 to 19:00. Vehicle numbers are nominal: there are no counts for this street on these dates, only speeds.</p>
     <div class="cs-row">
       <div class="cs-legend">
         <span><i class="cs-dot" data-dot="0" data-fill="1"></i>Moving</span>
@@ -84,7 +84,7 @@
 
   <section class="cs-card" id="sim-score-card" data-embeddable>
     <h2>Calle 134: simulation scores</h2>
-    <p class="cs-muted">Daytime error in km/h against the plain weekday profile on the same days. The free-flow rule "fastest daytime hour" was chosen after the 2019 car-free-day speeds had been seen, so the 2019 car-free result is not a clean test; the same model with night speeds as free flow is listed beside it.</p>
+    <p class="cs-muted">Daytime error in km/h against the plain weekday profile on the same days. "Curve alone" is the volume-delay curve without the simulator. The free-flow rule "fastest daytime hour" was chosen after the 2019 car-free-day speeds had been seen, and the curve's form after the March 2019 scores of the first version, so neither 2019 test is clean; the same model with night speeds as free flow is listed beside it.</p>
     <div class="cs-tablewrap">
       <table class="cs-table" data-source="sim_scores" data-row-key="id">
         <thead><tr>

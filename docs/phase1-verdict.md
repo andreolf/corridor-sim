@@ -214,6 +214,44 @@ not earned the words "calibrated" or "forecast". Its queues switch on and
 off too abruptly; real speeds change gradually, which points again at the
 missing signal timings and counts. Nothing city-wide has been simulated.
 
+**5. Calle 134 simulation, second version (2026-12-31): normal days marginal,
+still exploratory.** The first version failed on normal days for a
+structural reason. Each link's delay came from a bottleneck queue, which is
+empty below capacity and grows without limit above it; measured speeds fall
+gradually as load rises. Two changes were made:
+
+- The volume-delay curve now has two hourly demand patterns per direction
+  instead of one (120 fitted values instead of 60; the naive profile has
+  288). With one pattern every link in a direction had to peak at the same
+  hours. The number of patterns was chosen by leaving days out inside
+  February: 3.41 km/h with one, 2.69 with two, 2.47 with three, against 2.39
+  for the naive profile on the same days.
+- UXsim no longer produces the delay. Each hour, each link's running speed
+  is set to the curve's speed. The bottlenecks, and the extra tuned value
+  that scaled them, are gone.
+
+Results, daytime, from `cl134-simulation.md`:
+
+- Normal weekdays, held-out March 2019: 2.73 km/h against 2.41 for the naive
+  profile, a ratio of 1.13 (the first version: 6.20). On the ratio test of
+  `validation-plan.md` that is marginal (pass is 1.10 or less). The naive
+  profile's own MAPE is 14%, above the plan's 12%, so by the plan the ratio
+  decides. The plan's cut-offs are for all-day figures; these are daytime.
+- Car-free day 2019, demand x 0.74: 4.58 against 7.53 for the naive profile
+  (the first version: 3.25). Still not a clean test, for the reason in
+  item 4.
+- Car-free day 2020: 5.02 against 5.02. No better than naive; the model
+  predicts a larger speed-up (median 23.5 km/h) than was measured (21.4).
+- March 2019 is no longer an untouched test for this corridor: the first
+  version's March scores had been seen before the second was designed.
+
+What this means: the simulator now reproduces the curve to within about
+0.5 km/h, so it adds nothing to the volume-delay rung except moving
+vehicles for the animation. By the rule in `CLAUDE.md` (stop climbing when a
+rung adds nothing) the volume-delay curve is the model on this corridor. A
+simulator would earn its place only with data that fixes queues: counts and
+signal timings.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the
