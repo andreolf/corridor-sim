@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Will the metro ease Bogotá's traffic? An open model</title>
-<meta name="description" content="An open, reproducible traffic model of Bogotá built on public sensor data. Exploratory: a what-if scenario for Metro Line 1, not a forecast.">
+<title>Shockwave Lab · Episode 1: Will the metro ease Bogotá's traffic?</title>
+<meta name="description" content="Shockwave Lab, Episode 1: an open, reproducible traffic model of Bogotá built on public sensor data. Exploratory: a what-if scenario for Metro Line 1, not a forecast.">
 <style>
   :root { --bg: #fbfaf7; --panel: #ffffff; --fg: #1c1b19; --muted: #66635c; --line: #e2dfd6; --accent: #1f5fbf; --warn: #9a4a00; --warn-bg: #fdf1e2; }
   @media (prefers-color-scheme: dark) { :root { --bg: #14161a; --panel: #1b1e24; --fg: #ecebe7; --muted: #a09d95; --line: #2d3139; --accent: #7fb0ff; --warn: #ffc27a; --warn-bg: #2d2416; } }
@@ -19,6 +19,7 @@
   a { color: var(--accent); }
   .tag { display: inline-block; border: 1px solid var(--warn); color: var(--warn); background: var(--warn-bg); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
   .muted { color: var(--muted); font-size: 14px; }
+  .brand { font-size: 15px; letter-spacing: .02em; margin-bottom: 14px; color: var(--muted); } .brand b { color: var(--fg); }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
   .card b { display: block; font: 400 30px/1.1 Georgia, serif; margin: 6px 0; font-variant-numeric: tabular-nums; }
@@ -47,6 +48,7 @@
 <body>
 <main>
   <header>
+    <p class="brand"><b>Shockwave Lab</b> · Episode 1: Bogotá</p>
     <span class="tag">Exploratory · a what-if scenario, not a forecast</span>
     <h1>Will the metro ease Bogotá's traffic?</h1>
     <p>Bogotá's first metro line is planned to open in March 2028. This is an open model, built only on the city's public sensor data, that tries to say what the line will do to road speeds, and that will be checked against what actually happens.</p>
@@ -116,6 +118,7 @@
   </section>
 
   <footer>
+    <p>Shockwave Lab is an open traffic lab: one city and one question per episode, built only on public data, with the tests published before the results. Bogotá is the first.</p>
     <p>Speeds: Secretaría Distrital de Movilidad de Bogotá, Bitcarrier Wi-Fi/Bluetooth sensors, licence CC BY 4.0. Nothing here is calibrated or a forecast. Code, data steps and full write-ups: <a href="https://github.com/andreolf/corridor-sim">github.com/andreolf/corridor-sim</a>. <span id="built"></span></p>
   </footer>
 </main>
