@@ -407,3 +407,9 @@ source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
   shows the sensor data without them. The sensor stretches counted as metro
   roads are still the ones picked by road name and have not yet been
   checked against this alignment.
+- **Base map for the public page (added 2027-01-01).** Streets, street
+  names and building outlines are vector tiles from OpenFreeMap
+  (tiles.openfreemap.org, no key, OpenMapTiles schema), built from
+  OpenStreetMap data (ODbL); the credit is shown on the map and in the
+  footer. They are loaded by the reader's browser, not stored here, and
+  carry no traffic data: speeds exist only on the sensor stretches.

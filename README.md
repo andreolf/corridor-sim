@@ -85,6 +85,11 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
   scenario. `src/model/scorecard.py` holds the scoring method; it cannot be
   run until the metro is open and speeds for those months are published.
   Public speed data currently ends in November 2022.
+- **The page.** A zoomable 3D map (MapLibre, OpenFreeMap tiles from
+  OpenStreetMap) with the measured speeds as moving dots and bars, the
+  metro line the city publishes, and an English and Spanish version
+  (`?lang=es`). Side streets and buildings are there for orientation and
+  carry no data.
 - **More years, and 2025.** The page also plays a typical February weekday
   for 2019, 2020, 2021 and 2022. The sensor series stops in November 2022.
   The only later public speeds are one averaged weekday from Waze for

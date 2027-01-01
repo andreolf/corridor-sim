@@ -8,65 +8,77 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-  :root { --asphalt: #0e0e0d; --tar: #161614; --ink: #f4f1e8; --dim: #8f8b80; --line: #2b2a26; --yellow: #ffd21f; --red: #ff4b33; --flow: #9fe3ff;
+  :root { --asphalt: #0e0e0d; --tar: #161614; --ink: #f4f1e8; --dim: #8f8b80; --line: #2b2a26; --yellow: #ffd21f; --red: #ff4b33; --flow: #35d6e0; --metro: #d58bff;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--asphalt); color: var(--ink); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: var(--yellow); text-underline-offset: 3px; }
   .mono { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-  .bar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 9px 20px; background: var(--yellow); color: #111; }
+  .bar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 7px 20px; background: var(--yellow); color: #111; }
   .bar b { font: 800 15px/1 var(--sans); font-stretch: 70%; letter-spacing: .06em; text-transform: uppercase; }
   .bar span { font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-align: right; }
   .bar i { font-style: normal; opacity: .6; }
+  .bar div { display: flex; align-items: center; gap: 14px; }
+  .bar button { color: #111; border-color: #111; padding: 4px 9px; font-size: 11px; }
+  .bar button[aria-pressed=true] { background: #111; color: var(--yellow); border-color: #111; }
 
-  /* ---- scrolling story: text on the left, live map pinned on the right */
-  .story { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
-  .stage { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; height: 100dvh; align-self: start; display: flex; flex-direction: column; padding: 44px 14px 0 0; }
+  /* ---- scrolling story: text on the left, live 3D map pinned on the right */
+  .story { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); }
+  .stage { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100vh; height: 100dvh; align-self: start; display: flex; flex-direction: column; padding: 40px 0 0 0; }
   .steps { grid-column: 1; grid-row: 1; }
-  .step { min-height: 100vh; padding: 0 clamp(20px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; opacity: .28; transition: opacity .4s ease; }
+  .step { min-height: 100vh; padding: 0 clamp(20px, 3.4vw, 52px); display: flex; flex-direction: column; justify-content: center; opacity: .28; transition: opacity .4s ease; }
   .step.on { opacity: 1; }
   .step:first-child { padding-top: 60px; }
   .kicker { color: var(--yellow); margin: 0 0 14px; }
   h1, h2 { font-family: var(--sans); font-stretch: 68%; font-weight: 800; text-transform: uppercase; line-height: .94; letter-spacing: .005em; margin: 0 0 18px; text-wrap: balance; }
-  h1 { font-size: clamp(46px, 7.2vw, 104px); }
+  h1 { font-size: clamp(44px, 6.6vw, 98px); }
   h1 em { font-style: normal; color: var(--yellow); }
-  h2 { font-size: clamp(30px, 3.6vw, 52px); }
+  h2 { font-size: clamp(30px, 3.4vw, 50px); }
   p { margin: 0 0 14px; max-width: 46ch; color: #d9d5ca; }
   .lede { font-size: 20px; color: var(--ink); }
   .answer { border-left: 4px solid var(--red); padding: 4px 0 4px 14px; margin-top: 6px; }
   .cue { margin-top: 28px; color: var(--dim); }
-  .num { font: 800 clamp(54px, 7vw, 96px)/.9 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
+  .num { font: 800 clamp(54px, 7vw, 96px)/.9 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; margin: 6px 0 14px; }
   .num small { display: block; font: 500 13px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 8px 0 0; }
   .num.up { color: var(--flow); } .num.down { color: var(--red); } .num.flat { color: var(--yellow); }
   .pick { display: flex; gap: 0; margin: 4px 0 16px; }
-  button { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--dim); padding: 9px 14px; cursor: pointer; border-radius: 0; }
+  button, select { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--dim); padding: 9px 14px; cursor: pointer; border-radius: 0; }
+  select { background: var(--asphalt); max-width: 220px; }
   .pick button + button { border-left: 0; }
   button[aria-pressed=true] { background: var(--yellow); color: #111; border-color: var(--yellow); }
-  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--flow); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--flow); outline-offset: 2px; }
   .rail { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; max-width: 460px; margin: 0 0 16px; }
   .rail span { padding: 6px 0; text-align: center; font-size: 10px; letter-spacing: 0; background: var(--tar); color: var(--dim); }
-  .rail .has { background: var(--yellow); color: #111; } .rail .one { box-shadow: inset 0 3px 0 var(--yellow); color: var(--ink); } .rail .open { background: #d58bff; color: #111; }
+  .rail .has { background: var(--yellow); color: #111; } .rail .one { box-shadow: inset 0 3px 0 var(--yellow); color: var(--ink); } .rail .open { background: var(--metro); color: #111; }
   .yrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 6px 0 16px; max-width: 420px; border-top: 1px solid var(--line); }
   .yrs div { padding: 10px 0; } .yrs b { display: block; font: 800 30px/1 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; } .yrs span { color: var(--dim); }
 
-  .maps { flex: 1; min-height: 0; display: grid; gap: 2px; grid-template-columns: 1fr; grid-auto-rows: 1fr; }
-  .maps.n2 { grid-template-columns: 1fr 1fr; } .maps.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--tar); }
-  .pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .pane .t { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; justify-content: space-between; gap: 8px; color: var(--ink); }
-  .pane .t em { font-style: normal; color: var(--dim); }
-  .pane .v { position: absolute; left: 12px; bottom: 8px; font: 800 clamp(26px, 3vw, 44px)/1 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; }
-  .pane .v small { font: 500 11px var(--mono); letter-spacing: .08em; color: var(--dim); margin-left: 6px; text-transform: uppercase; }
-  .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 2px 12px; }
+  .mapwrap { flex: 1; min-height: 0; position: relative; background: var(--tar); overflow: hidden; }
+  #map, #cars { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #cars { pointer-events: none; }
+  .ov { position: absolute; left: 12px; top: 12px; z-index: 2; display: grid; gap: 2px; max-width: min(360px, calc(100% - 70px)); }
+  .ov button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; text-align: left; background: rgba(14, 14, 13, .82); border: 0; border-left: 4px solid transparent; color: var(--dim); padding: 8px 12px; backdrop-filter: blur(4px); }
+  .ov button b { font: 800 22px/1 var(--sans); font-stretch: 64%; letter-spacing: 0; font-variant-numeric: tabular-nums; color: inherit; white-space: nowrap; }
+  .ov button[aria-pressed=true] { background: rgba(14, 14, 13, .92); color: var(--ink); border-left-color: var(--yellow); }
+  .ov button[aria-pressed=true] b { font-size: 34px; }
+  .hint { position: absolute; right: 12px; bottom: 30px; z-index: 2; color: var(--dim); background: rgba(14, 14, 13, .8); padding: 6px 9px; pointer-events: none; }
+  .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px 12px; }
   .clock { font: 800 34px/1 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; min-width: 88px; }
   .hud input[type=range] { flex: 1 1 140px; accent-color: var(--yellow); min-width: 100px; }
   .key { display: flex; flex-wrap: wrap; gap: 4px 16px; flex-basis: 100%; color: var(--ink); }
   .key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .key i { width: 12px; height: 12px; display: inline-block; }
-  .key i.ml { width: 22px; height: 4px; background: #d58bff; box-shadow: 0 0 0 1px #fff; }
+  .key i.ml { width: 22px; height: 4px; background: var(--metro); box-shadow: 0 0 0 1px #fff; }
   .src { color: var(--dim); flex-basis: 100%; }
+  .maplibregl-popup-content { background: #0e0e0d; color: var(--ink); border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; font: 500 12px/1.5 var(--mono); letter-spacing: .04em; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
+  .maplibregl-popup-content b { display: block; font: 800 17px/1.1 var(--sans); font-stretch: 70%; text-transform: uppercase; margin-bottom: 4px; }
+  .maplibregl-popup-content i { font-style: normal; color: var(--dim); }
+  .maplibregl-popup-tip { display: none; }
+  .maplibregl-ctrl-group { border-radius: 0; background: #0e0e0d; } .maplibregl-ctrl-group button { filter: invert(1); border-radius: 0; padding: 0; }
+  .maplibregl-ctrl-attrib { background: rgba(14, 14, 13, .7) !important; color: var(--dim); } .maplibregl-ctrl-attrib a { color: var(--dim); }
 
   /* ---- sections below the story */
   .sec { padding: clamp(56px, 9vw, 120px) max(clamp(20px, 4vw, 56px), calc((100vw - 1180px) / 2)); border-top: 1px solid var(--line); }
@@ -74,8 +86,7 @@
   .sec p { max-width: 62ch; }
   .sec .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 48px; align-items: end; margin-bottom: 36px; }
   .sec .head p { margin: 0; }
-  .bars { display: grid; gap: 0; }
-  .case { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 110px; gap: 10px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+  .case { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 130px; gap: 10px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
   .case h3 { margin: 0; font: 700 20px/1.1 var(--sans); font-stretch: 75%; text-transform: uppercase; } .case h3 + span { color: var(--dim); }
   .track { display: grid; gap: 6px; }
   .track div { display: flex; align-items: center; gap: 10px; }
@@ -87,7 +98,7 @@
   .pass .res { color: var(--yellow); } .fail .res { color: var(--red); }
   .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 48px; margin-top: 36px; }
   .split h3, .steps3 h3 { font: 700 18px/1.15 var(--sans); font-stretch: 75%; text-transform: uppercase; margin: 0 0 10px; }
-  ul { margin: 0; padding-left: 18px; color: #d9d5ca; } li { margin-bottom: 8px; max-width: 56ch; }
+  ul { margin: 0; padding-left: 18px; color: #d9d5ca; } li { margin-bottom: 8px; max-width: 62ch; }
   details { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 14px; }
   summary { cursor: pointer; color: var(--yellow); } details h3 { font: 700 15px var(--sans); margin: 22px 0 6px; } details p { color: var(--dim); font-size: 14px; max-width: 80ch; }
   .wrap { overflow-x: auto; }
@@ -99,7 +110,7 @@
   .tl b { display: block; font: 800 22px/1 var(--sans); font-stretch: 64%; } .tl span { color: var(--dim); display: block; margin-top: 8px; }
   .tl .has { background: var(--yellow); color: #111; } .tl .has span { color: #3a3200; }
   .tl .none { background: repeating-linear-gradient(135deg, #1b1b19 0 8px, #141412 8px 16px); }
-  .tl .open { background: var(--red); color: #111; } .tl .open span { color: #3b0a02; }
+  .tl .open { background: var(--metro); color: #111; } .tl .open span { color: #2b0a44; }
   .tl .one { background: linear-gradient(180deg, var(--yellow) 0 6px, var(--tar) 6px); }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2px; }
   .facts div { background: var(--tar); padding: 18px 16px 20px; }
@@ -112,384 +123,566 @@
 
   @media (max-width: 860px) {
     .story { grid-template-columns: minmax(0, 1fr); }
-    .stage { grid-column: 1; grid-row: 1; height: 50vh; height: 50dvh; padding: 40px 0 0; z-index: 3; background: var(--asphalt); border-bottom: 1px solid var(--line); }
+    .stage { grid-column: 1; grid-row: 1; height: 58vh; height: 58dvh; padding: 36px 0 0; z-index: 3; background: var(--asphalt); border-bottom: 1px solid var(--line); }
     .steps { grid-row: 2; }
-    .step { min-height: 62vh; justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; }
+    .step { min-height: 60vh; justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; opacity: 1; }
     .step:first-child { padding-top: 24px; }
-    .step { opacity: 1; } .pane .t em { display: none; }
-    .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src { display: none; } .key { font-size: 10px; gap: 2px 10px; }
+    .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src, .hint, #goto { display: none; } .key { font-size: 10px; gap: 2px 10px; }
+    .ov button { padding: 5px 9px; font-size: 10px; } .ov button b { font-size: 16px; } .ov button[aria-pressed=true] b { font-size: 22px; }
     .sec .head { grid-template-columns: minmax(0, 1fr); }
-    .case { grid-template-columns: minmax(0, 1fr) 90px; } .case .track { grid-column: 1 / -1; grid-row: 2; }
+    .case { grid-template-columns: minmax(0, 1fr) 110px; } .case .track { grid-column: 1 / -1; grid-row: 2; }
     .tl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .bar span i { display: none; }
+    .bar span { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .track i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="bar"><b>Shockwave Lab <i>/</i> Ep. 01 Bogotá</b><span>Exploratory <i>· a what-if scenario, not a forecast</i></span></div>
+<div class="bar"><b>Shockwave Lab <i>/</i> Ep. 01 Bogotá</b><div><span data-t="bar"></span><button id="lang-en" aria-pressed="false">EN</button><button id="lang-es" aria-pressed="false" style="margin-left:-15px">ES</button></div></div>
 
 <main>
 <div class="story" id="story">
-  <div class="stage" aria-label="Live map of Bogotá's measured road speeds">
-    <div class="maps" id="maps"></div>
+  <div class="stage">
+    <div class="mapwrap">
+      <div id="map"></div>
+      <canvas id="cars"></canvas>
+      <div class="ov" id="ov"></div>
+      <div class="hint mono" data-t="hint"></div>
+    </div>
     <div class="hud">
       <span class="clock" id="clock">06:00</span>
-      <button id="play" aria-pressed="true">Pause</button>
-      <input type="range" id="scrub" min="6" max="19.98" step="0.02" value="6" aria-label="Time of day">
-      <span class="key mono"><span><i style="background:#ff2b2b"></i>Jammed, under 15 km/h</span><span><i style="background:#ff9a1a"></i>Slow, 15–22</span><span><i style="background:#ffe45c"></i>Moving, 22–30</span><span><i style="background:#35d6e0"></i>Flowing, over 30</span><span><i class="ml"></i>Metro Line 1, planned</span></span>
+      <button id="play" aria-pressed="true"></button>
+      <input type="range" id="scrub" min="6" max="19.98" step="0.02" value="6">
+      <select id="goto"></select>
+      <button id="bars3d" aria-pressed="true" data-t="bars3d"></button>
+      <span class="key mono"><span><i style="background:#ff2b2b"></i><span data-t="k1"></span></span><span><i style="background:#ff9a1a"></i><span data-t="k2"></span></span><span><i style="background:#ffe45c"></i><span data-t="k3"></span></span><span><i style="background:#35d6e0"></i><span data-t="k4"></span></span><span><i class="ml"></i><span data-t="k5"></span></span></span>
       <span class="src mono" id="src"></span>
     </div>
   </div>
 
   <div class="steps">
     <section class="step on" data-step="0">
-      <p class="kicker mono">Episode 1 · Bogotá · Metro Line 1, planned for March 2028</p>
-      <h1>Will the metro fix the <em>trancón</em>?</h1>
-      <p class="lede">An open model of Bogotá's roads, built only from the city's own sensors. Its numbers are frozen and dated now, and will be scored in public once the trains run.</p>
-      <p class="answer">Today's honest answer: nobody can tell from public data. The model says "a little", and on the metro's own roads it has not yet passed its test.</p>
-      <p class="cue mono">Scroll ↓ the map follows</p>
+      <p class="kicker mono" data-t="s0k"></p>
+      <h1 data-t="s0h"></h1>
+      <p class="lede" data-t="s0a"></p>
+      <p class="answer" data-t="s0b"></p>
+      <p class="cue mono" data-t="s0c"></p>
     </section>
-
     <section class="step" data-step="1">
-      <p class="kicker mono">01 · A normal weekday</p>
-      <h2>Every dot moves at a speed the city measured.</h2>
-      <p><span id="n-segs">701</span> stretches of main road carry Wi-Fi and Bluetooth sensors. This is a typical weekday in February 2019, from 06:00 to 20:00, sped up 120 times.</p>
-      <p>Red is jammed, under 15 km/h. Orange is slow, yellow is moving, blue is flowing. The dots show speed, not how many vehicles there are. The purple line is where Metro Line 1 is being built.</p>
+      <p class="kicker mono" data-t="s1k"></p>
+      <h2 data-t="s1h"></h2>
+      <p id="s1a"></p>
+      <p data-t="s1b"></p>
       <div class="num flat" id="n-now">–</div>
     </section>
-
     <section class="step" data-step="2">
-      <p class="kicker mono">02 · Take the cars away</p>
-      <h2>One Thursday a year, Bogotá bans private cars.</h2>
-      <p>On 7 February 2019 the city counted about a quarter less traffic. On the left, a normal weekday. On the right, that day.</p>
+      <p class="kicker mono" data-t="s2k"></p>
+      <h2 data-t="s2h"></h2>
+      <p data-t="s2a"></p>
       <div class="num" id="n-2019">–</div>
-      <p>Fewer cars, faster roads. So far, so obvious.</p>
+      <p data-t="s2b"></p>
     </section>
-
     <section class="step" data-step="3">
-      <p class="kicker mono">03 · Then it did not work</p>
-      <h2>A year later, same rule. The roads were no faster.</h2>
-      <p>6 February 2020, the same ban. Left is a normal weekday that month, right is the car-free day.</p>
+      <p class="kicker mono" data-t="s3k"></p>
+      <h2 data-t="s3h"></h2>
+      <p data-t="s3a"></p>
       <div class="num" id="n-2020">–</div>
-      <p>Nobody has explained it. Any model that claims to know this city has to live with both years.</p>
+      <p data-t="s3b"></p>
     </section>
-
     <section class="step" data-step="4">
-      <p class="kicker mono">04 · Four Februaries</p>
-      <h2>The sensor record stops in 2022.</h2>
-      <p>Typical weekday speed over the day, on the stretches measured in all four years:</p>
+      <p class="kicker mono" data-t="s4k"></p>
+      <h2 data-t="s4h"></h2>
+      <p data-t="s4a"></p>
       <div class="yrs" id="n-years"></div>
       <p id="n-years-note"></p>
-      <p>The city stopped publishing these sensor speeds in November 2022. Years with no public measurement are left empty here, not filled in.</p>
+      <p data-t="s4b"></p>
     </section>
-
     <section class="step" data-step="5">
-      <p class="kicker mono">05 · One more look: 2025</p>
-      <h2>A single month, through a different instrument.</h2>
-      <p>For September 2025 the city published one typical weekday of speeds from Waze, on the same stretches of road. Left, the sensors in September 2022. Right, Waze in September 2025, read straight from the city's server.</p>
+      <p class="kicker mono" data-t="s5k"></p>
+      <h2 data-t="s5h"></h2>
+      <p data-t="s5a"></p>
       <div class="rail mono" id="rail"></div>
       <div class="num" id="n-2025">–</div>
       <p id="n-2025-note"></p>
     </section>
-
     <section class="step" data-step="6">
-      <p class="kicker mono">06 · The metro's roads</p>
-      <h2>Line 1 runs along Caracas, Primero de Mayo and Villavicencio.</h2>
+      <p class="kicker mono" data-t="s6k"></p>
+      <h2 data-t="s6h"></h2>
       <p id="n-metro"></p>
       <div class="num down" id="n-metro-v">–</div>
       <p id="n-metro-note"></p>
     </section>
-
     <section class="step" data-step="7">
-      <p class="kicker mono">07 · The what-if</p>
-      <h2>Take car trips off those roads. Watch closely.</h2>
-      <div class="pick" id="pick" role="group" aria-label="Share of car and motorbike trips removed"></div>
+      <p class="kicker mono" data-t="s7k"></p>
+      <h2 data-t="s7h"></h2>
+      <div class="pick" id="pick" role="group"></div>
       <div class="num up" id="n-whatif">–</div>
-      <p>Left, measured. Right, the model. You can barely tell them apart, and that is the result: a modest cut in car trips gives back a fraction of a kilometre per hour.</p>
-      <p>The percentages are assumptions. No public figure was found for how many drivers will switch to the metro.</p>
+      <p data-t="s7a"></p>
+      <p data-t="s7b"></p>
     </section>
   </div>
 </div>
 
 <section class="sec road" id="test">
   <div class="head">
-    <div><p class="kicker mono">The test</p><h2>Has the model earned it?</h2></div>
-    <p>The thing to beat is a plain "typical day" average. On a normal day nothing beats it, so the model only counts on days when traffic changes. A pass means the model's error is at most 0.80 times the average's. Days and pass mark were written down before the data was downloaded.</p>
+    <div><p class="kicker mono" data-t="tk"></p><h2 data-t="th"></h2></div>
+    <p data-t="ta"></p>
   </div>
   <div class="bars" id="bars"></div>
-  <p class="mono" style="color:var(--dim);margin-top:14px">Mean error in km/h, every sensor segment in the city · grey: typical-day average · colour: model</p>
+  <p class="mono" style="color:var(--dim);margin-top:14px" data-t="tcap"></p>
   <div class="split">
-    <div><h3>What that adds up to</h3><p id="n-verdict"></p></div>
-    <div><h3>On the metro's own roads</h3><p id="n-metrocheck"></p></div>
+    <div><h3 data-t="tv1"></h3><p id="n-verdict"></p></div>
+    <div><h3 data-t="tv2"></h3><p id="n-metrocheck"></p></div>
   </div>
   <details>
-    <summary class="mono">All the numbers</summary>
-    <h3>Every sensor segment in the city</h3>
+    <summary class="mono" data-t="tall"></summary>
+    <h3 data-t="tt1"></h3>
     <div class="wrap"><table id="t-phase2"></table></div>
-    <h3>One street in detail: Calle 134</h3>
+    <h3 data-t="tt2"></h3>
     <div class="wrap"><table id="t-cl134"></table></div>
     <p id="n-cl134"></p>
-    <h3>The metro's roads on days when car traffic was cut</h3>
+    <h3 data-t="tt3"></h3>
     <div class="wrap"><table id="t-check"></table></div>
-    <p id="n-check"></p>
-    <h3>The what-if by time of day, mean speed on the metro's roads, km/h</h3>
+    <p data-t="tcheck"></p>
+    <h3 data-t="tt4"></h3>
     <div class="wrap"><table id="t-scenario"></table></div>
   </details>
 </section>
 
 <section class="sec" id="method">
   <div class="head">
-    <div><p class="kicker mono">Method and data</p><h2>What this is built on.</h2></div>
-    <p>Only public data, downloaded by scripts in the repository. One command rebuilds every number and figure on this page from the raw downloads.</p>
+    <div><p class="kicker mono" data-t="mk"></p><h2 data-t="mh"></h2></div>
+    <p data-t="ma"></p>
   </div>
   <div class="facts" id="facts"></div>
   <div class="steps3">
-    <div><i>1</i><h3>Measure</h3><p>The city's Bitcarrier sensors time Wi-Fi and Bluetooth devices between two points. That gives a speed for each stretch of road every 15 minutes. It does not count vehicles.</p></div>
-    <div><i>2</i><h3>Learn the typical day</h3><p>For each stretch and hour, take the middle value over ordinary weekdays. This "typical day" is what the map plays, and it is the benchmark any model has to beat.</p></div>
-    <div><i>3</i><h3>Respond to change</h3><p>Each stretch gets a curve that links how full it is to how fast it moves, read off its own typical day. Cut the traffic by a stated share and the curve gives a new speed. No parameter is tuned.</p></div>
-    <div><i>4</i><h3>Test on days held back</h3><p>Days when traffic really dropped are scored against what was measured. The days, the size of the drop and the pass mark are written down before the data is downloaded.</p></div>
+    <div><i>1</i><h3 data-t="m1h"></h3><p data-t="m1"></p></div>
+    <div><i>2</i><h3 data-t="m2h"></h3><p data-t="m2"></p></div>
+    <div><i>3</i><h3 data-t="m3h"></h3><p data-t="m3"></p></div>
+    <div><i>4</i><h3 data-t="m4h"></h3><p data-t="m4"></p></div>
   </div>
-  <p class="mono" style="color:var(--dim);margin-top:28px">Full write-ups: <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/data-audit.md">data audit</a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/phase2-plan.md">test plan</a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/phase2-results.md">results</a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/metro-scenario.md">the frozen what-if</a></p>
+  <p class="mono" style="color:var(--dim);margin-top:28px"><span data-t="mdocs"></span> <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/data-audit.md" data-t="md1"></a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/phase2-plan.md" data-t="md2"></a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/phase2-results.md" data-t="md3"></a> · <a href="https://github.com/andreolf/corridor-sim/blob/main/docs/metro-scenario.md" data-t="md4"></a></p>
 </section>
 
 <section class="sec" id="limits">
   <div class="head">
-    <div><p class="kicker mono">The limits</p><h2>What this leaves out.</h2></div>
-    <p>The what-if changes one thing: how many car and motorbike trips use the roads the line follows. A real metro changes much more than that.</p>
+    <div><p class="kicker mono" data-t="lk"></p><h2 data-t="lh"></h2></div>
+    <p data-t="la"></p>
   </div>
   <ul>
-    <li>The TransMilenio busway on Av. Caracas, and what happens to it and to road space once the metro runs.</li>
-    <li>New trips that appear when a road gets faster.</li>
-    <li>Traffic moving to or from parallel roads.</li>
-    <li>Motorbikes, a growing share of traffic, which the model treats as cars.</li>
-    <li>Everything that changes between 2022 and the opening, including the construction works.</li>
+    <li data-t="l0"></li><li data-t="l1"></li><li data-t="l2"></li><li data-t="l3"></li><li data-t="l4"></li><li data-t="l5"></li>
   </ul>
 </section>
 
 <section class="sec" id="scorecard">
   <div class="head">
-    <div><p class="kicker mono">The scorecard</p><h2>How we will know.</h2></div>
-    <p>The what-if was frozen on <b id="frozen"></b> and its numbers are in the repository. When the metro is running and the city publishes speeds again, the same script compares them with what is written here.</p>
+    <div><p class="kicker mono" data-t="ck"></p><h2 data-t="ch"></h2></div>
+    <p id="c-a"></p>
   </div>
   <div class="tl" id="tl"></div>
   <div class="steps3">
-    <div><i>1</i><h3>Measure the change</h3><p>Speed on the metro's roads after opening, against September 2022.</p></div>
-    <div><i>2</i><h3>Subtract the city</h3><p>Take away the change on every other sensor segment, so city-wide shifts are not credited to the metro.</p></div>
-    <div><i>3</i><h3>Score four answers</h3><p>5%, 10% and 20% fewer car trips, and "no change". Whichever lands closest is reported, whatever it is.</p></div>
+    <div><i>1</i><h3 data-t="c1h"></h3><p data-t="c1"></p></div>
+    <div><i>2</i><h3 data-t="c2h"></h3><p data-t="c2"></p></div>
+    <div><i>3</i><h3 data-t="c3h"></h3><p data-t="c3"></p></div>
   </div>
 </section>
 </main>
 
 <footer>
-  <p>Shockwave Lab is an open traffic lab: one city and one question per episode, built only on public data, with the tests published before the results. Bogotá is the first.</p>
-  <p>Speeds: Secretaría Distrital de Movilidad de Bogotá, Bitcarrier Wi-Fi/Bluetooth sensors, licence CC BY 4.0. The September 2025 Waze speeds and the metro alignment and stations come from the same office's server, state no licence, and are read live from it, not copied here. Nothing here is calibrated or a forecast. Code, data steps and full write-ups: <a href="https://github.com/andreolf/corridor-sim">github.com/andreolf/corridor-sim</a>. <span id="built"></span></p>
+  <p data-t="f1"></p>
+  <p><span data-t="f2"></span> <a href="https://github.com/andreolf/corridor-sim">github.com/andreolf/corridor-sim</a>. <span id="built"></span></p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script>
+// ---------- words, in English and Spanish
+const T = {
+en: {
+  bar: 'Exploratory <i>· a what-if scenario, not a forecast</i>', hint: 'Drag to move · Ctrl + scroll to zoom · right-drag to tilt', bars3d: '3D bars', play: 'Play', pause: 'Pause', goto: 'Fly to a road…', whole: 'Whole city',
+  k1: 'Jammed, under 15 km/h', k2: 'Slow, 15–22', k3: 'Moving, 22–30', k4: 'Flowing, over 30', k5: 'Metro Line 1, planned',
+  s0k: 'Episode 1 · Bogotá · Metro Line 1, planned for March 2028', s0h: 'Will the metro fix the <em>trancón</em>?',
+  s0a: 'An open model of Bogotá\'s roads, built only from the city\'s own sensors. Its numbers are frozen and dated now, and will be scored in public once the trains run.',
+  s0b: 'Today\'s honest answer: nobody can tell from public data. The model says "a little", and on the metro\'s own roads it has not yet passed its test.', s0c: 'Scroll ↓ the map follows · zoom in to any street',
+  s1k: '01 · A normal weekday', s1h: 'Every car moves at a speed the city measured.',
+  s1a: '{n} stretches of main road carry Wi-Fi and Bluetooth sensors. This is a typical weekday in February 2019, from 06:00 to 20:00, sped up.',
+  s1b: 'Red is jammed, under 15 km/h. Orange is slow, yellow is moving, blue is flowing. The taller the bar, the slower the road. The dots show speed, not how many vehicles there are. The purple line is where Metro Line 1 is being built.',
+  now: 'km/h at {t}', overday: 'km/h over the day',
+  s2k: '02 · Take the cars away', s2h: 'One Thursday a year, Bogotá bans private cars.', s2a: 'On 7 February 2019 the city counted about a quarter less traffic. The map switches between a normal weekday and that day; watch the bars drop.', s2b: 'Fewer cars, faster roads. So far, so obvious.',
+  s3k: '03 · Then it did not work', s3h: 'A year later, same rule. The roads were no faster.', s3a: '6 February 2020, the same ban. The map switches between a normal weekday that month and the car-free day.', s3b: 'Nobody has explained it. Any model that claims to know this city has to live with both years.',
+  s4k: '04 · Four Februaries', s4h: 'The sensor record stops in 2022.', s4a: 'Typical weekday speed over the day, on the stretches measured in all four years. Pick a year on the map.',
+  s4n: '2021 ran {a} km/h faster than 2019, in a month that still had pandemic restrictions. By 2022 the evening rush, 17:00 to 19:00, was down to {b} km/h against {c} in 2019.',
+  s4b: 'The city stopped publishing these sensor speeds in November 2022. Years with no public measurement are left empty here, not filled in.',
+  s5k: '05 · One more look: 2025', s5h: 'A single month, through a different instrument.', s5a: 'For September 2025 the city published one typical weekday of speeds from Waze, on the same stretches of road. The map switches between the sensors in September 2022 and Waze in September 2025, read straight from the city\'s server.',
+  away: 'km/h · away from the metro\'s roads', s5n: 'Across {n} stretches away from the metro\'s roads: {a} km/h then, {b} now. Two instruments can read the same road differently, so this is a rough comparison, not a trend. 2023, 2024 and 2026 have no public speeds at all.', s5x: 'The 2025 file was not available when this page was built.',
+  s6k: '06 · The metro\'s roads', s6h: 'Line 1 runs along Caracas, Primero de Mayo and Villavicencio.', s6a: '{n} sensor stretches sit on those roads. {m} of them had readings in September 2022, the last full month the model uses; the rest are left out, not filled in.',
+  s6v: 'km/h · Sept 2022 to Sept 2025', s6n: 'On {n} of those stretches, speeds went from {a} to {b} km/h while the line was being built along them, and the rest of the city barely moved. Same caveat: two instruments.', s6x: 'km/h over the day, Sept 2022',
+  s7k: '07 · The what-if', s7h: 'Take car trips off those roads. Watch closely.', fewer: '{p}% fewer', s7v: 'km/h · {p}% fewer car trips',
+  s7a: 'The map switches between what was measured and what the model gives. You can barely tell them apart, and that is the result: a modest cut in car trips gives back a fraction of a kilometre per hour.', s7b: 'The percentages are assumptions. No public figure was found for how many drivers will switch to the metro.',
+  o_normal: 'Normal weekday · Feb {y}', o_carfree: 'Car-free day · {d}', o_year: 'February {y}', o_s22: 'Sept 2022 · sensors', o_s25: 'Sept 2025 · Waze', o_m22: 'Line 1 roads · Sept 2022', o_m25: 'Line 1 roads · Sept 2025', o_what: 'What-if · {p}% fewer car trips', nodata: 'no readings',
+  src0: 'Measured speeds · dots show speed, not vehicle counts · side streets are drawn for orientation and carry no data', src2: 'Measured speeds · no readings at 12:00 on the car-free day', src3: 'Measured speeds', src4: 'Measured speeds · typical weekday of each February · sensor data ends Nov 2022', src5: 'Measured speeds · two different instruments, so a rough comparison · 2025 is read live from the city\'s server', src6: 'Measured speeds · two different instruments · these roads were under construction in 2025', src7: 'The what-if is model output · a what-if scenario, not a forecast · the white train is an illustration',
+  tip_to: 'towards', tip_none: 'no reading this hour',
+  tk: 'The test', th: 'Has the model earned it?', ta: 'The thing to beat is a plain "typical day" average. On a normal day nothing beats it, so the model only counts on days when traffic changes. A pass means the model\'s error is at most 0.80 times the average\'s. Days and pass mark were written down before the data was downloaded.',
+  tcap: 'Mean error in km/h, every sensor segment in the city · grey: typical-day average · colour: model', avg: 'average', model: 'model', pass: 'Pass', fail: 'Fail', less: 'less error', more: 'more error', counts: 'counts', seen: 'seen before',
+  'Car-free day': 'Car-free day', 'Stay-at-home drill': 'Stay-at-home drill',
+  tv1: 'What that adds up to', tv1p: '{a} of the {b} days that count pass, so by the marks set in advance the city-wide model passes. Both are large, city-wide drops in traffic. Over all four days it is {c} of {d}: good on big drops, shaky on modest ones.',
+  tv2: 'On the metro\'s own roads', tv2p: 'Car-free days passed there: {a} of {b}. The model passes on those roads only for the stay-at-home drill, a far bigger change than any metro level. That is why this is a what-if and not a forecast.',
+  tall: 'All the numbers', tt1: 'Every sensor segment in the city', tt2: 'One street in detail: Calle 134', tt3: 'The metro\'s roads on days when car traffic was cut', tt4: 'The what-if by time of day, mean speed on the metro\'s roads, km/h',
+  tcheck: 'The sensor stretches counted as metro roads were picked by road name. The purple line on the map is the alignment the city publishes.',
+  tcl: 'An earlier, more compressed version of the model on twelve segments. On 134 normal weekdays it scored {a} km/h against {b} for the average (ratio {r}, where a pass is 1.10): marginal. On the first corridor studied, Av. Caracas, a fitted model scored {c} km/h against {d} on normal days.',
+  h_day: 'Day', h_what: 'What happened', h_counts: 'Counts towards result', h_segs: 'Segments', h_avg: 'Average error, km/h', h_model: 'Model error, km/h', h_ratio: 'Ratio', h_res: 'Result', h_tm: 'Typical speed: model', h_meas: 'measured', h_norm: 'Normal, km/h', h_measured: 'Measured, km/h', h_mod: 'Model, km/h', h_hours: 'Hours', h_base: 'Measured base', h_fewer: '{p}% fewer trips', yes: 'Yes', no_seen: 'No, seen before',
+  'Morning peak, 06:00-09:00': 'Morning peak, 06:00-09:00', 'Midday, 11:00-14:00': 'Midday, 11:00-14:00', 'Evening peak, 16:00-19:00': 'Evening peak, 16:00-19:00', 'All day, 06:00-20:00': 'All day, 06:00-20:00',
+  mk: 'Method and data', mh: 'What this is built on.', ma: 'Only public data, downloaded by scripts in the repository. One command rebuilds every number and figure on this page from the raw downloads.',
+  fa1: '15-minute speed readings behind the city-wide maps, as {n} hourly means', fa2: 'stretches of road with sensor speeds, {n} of them drawn on the map', fa3: 'days downloaded city-wide, in {n} months between 2019 and 2022', fa4: 'more 15-minute readings on Av. Caracas, {n} monthly files, and {m} on Calle 134', fa5: 'hourly Waze speeds for September 2025, the only public speeds found after 2022',
+  m1h: 'Measure', m1: 'The city\'s Bitcarrier sensors time Wi-Fi and Bluetooth devices between two points. That gives a speed for each stretch of road every 15 minutes. It does not count vehicles.',
+  m2h: 'Learn the typical day', m2: 'For each stretch and hour, take the middle value over ordinary weekdays. This "typical day" is what the map plays, and it is the benchmark any model has to beat.',
+  m3h: 'Respond to change', m3: 'Each stretch gets a curve that links how full it is to how fast it moves, read off its own typical day. Cut the traffic by a stated share and the curve gives a new speed. No parameter is tuned.',
+  m4h: 'Test on days held back', m4: 'Days when traffic really dropped are scored against what was measured. The days, the size of the drop and the pass mark are written down before the data is downloaded.',
+  mdocs: 'Full write-ups:', md1: 'data audit', md2: 'test plan', md3: 'results', md4: 'the frozen what-if',
+  lk: 'The limits', lh: 'What this leaves out.', la: 'The what-if changes one thing: how many car and motorbike trips use the roads the line follows. A real metro changes much more than that.',
+  l0: 'This is not a simulation of every vehicle in the city. Speeds are measured on the sensor stretches of main road only; the side streets and buildings on the map are there for orientation and carry no data.',
+  l1: 'The TransMilenio busway on Av. Caracas, and what happens to it and to road space once the metro runs.', l2: 'New trips that appear when a road gets faster.', l3: 'Traffic moving to or from parallel roads.', l4: 'Motorbikes, a growing share of traffic, which the model treats as cars.', l5: 'Everything that changes between 2022 and the opening, including the construction works.',
+  ck: 'The scorecard', ch: 'How we will know.', ca: 'The what-if was frozen on <b>{d}</b> and its numbers are in the repository. When the metro is running and the city publishes speeds again, the same script compares them with what is written here.',
+  c1h: 'Measure the change', c1: 'Speed on the metro\'s roads after opening, against September 2022.', c2h: 'Subtract the city', c2: 'Take away the change on every other sensor segment, so city-wide shifts are not credited to the metro.', c3h: 'Score four answers', c3: '5%, 10% and 20% fewer car trips, and "no change". Whichever lands closest is reported, whatever it is.',
+  tl_open: 'Line 1 planned, March · what-if: {a} to {b} km/h', tl_22: 'Sensor speeds, to Nov', tl_has: 'Sensor speeds', tl_25: 'One month, via Waze', tl_27: 'Nothing published · what-if frozen', tl_none: 'Nothing published',
+  f1: 'Shockwave Lab is an open traffic lab: one city and one question per episode, built only on public data, with the tests published before the results. Bogotá is the first.',
+  f2: 'Speeds: Secretaría Distrital de Movilidad de Bogotá, Bitcarrier Wi-Fi/Bluetooth sensors, licence CC BY 4.0. The September 2025 Waze speeds and the metro alignment and stations come from the same office\'s server, state no licence, and are read live from it, not copied here. Base map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Nothing here is calibrated or a forecast. Code, data steps and full write-ups:',
+  built: 'Page data built {d}.', fail_load: 'The page data failed to load: ',
+},
+es: {
+  bar: 'Exploratorio <i>· un escenario hipotético, no un pronóstico</i>', hint: 'Arrastre para mover · Ctrl + rueda para acercar · clic derecho para inclinar', bars3d: 'Barras 3D', play: 'Reproducir', pause: 'Pausar', goto: 'Volar a una vía…', whole: 'Toda la ciudad',
+  k1: 'Trancado, menos de 15 km/h', k2: 'Lento, 15–22', k3: 'En movimiento, 22–30', k4: 'Fluido, más de 30', k5: 'Línea 1 del metro, prevista',
+  s0k: 'Episodio 1 · Bogotá · Línea 1 del metro, prevista para marzo de 2028', s0h: '¿El metro acabará con el <em>trancón</em>?',
+  s0a: 'Un modelo abierto de las vías de Bogotá, hecho solo con los sensores de la propia ciudad. Sus cifras quedan congeladas y fechadas hoy, y se calificarán en público cuando rueden los trenes.',
+  s0b: 'La respuesta honesta hoy: con datos públicos nadie puede saberlo. El modelo dice "un poco", y en las vías del propio metro todavía no ha pasado su prueba.', s0c: 'Baje ↓ el mapa lo sigue · acérquese a cualquier calle',
+  s1k: '01 · Un día hábil normal', s1h: 'Cada carro va a una velocidad que la ciudad midió.',
+  s1a: '{n} tramos de vías principales tienen sensores Wi-Fi y Bluetooth. Este es un día hábil típico de febrero de 2019, de 06:00 a 20:00, acelerado.',
+  s1b: 'Rojo es trancado, menos de 15 km/h. Naranja es lento, amarillo en movimiento, azul fluido. Cuanto más alta la barra, más lenta la vía. Los puntos muestran velocidad, no cuántos vehículos hay. La línea morada es por donde se construye la Línea 1 del metro.',
+  now: 'km/h a las {t}', overday: 'km/h en el día',
+  s2k: '02 · Quite los carros', s2h: 'Un jueves al año, Bogotá prohíbe los carros particulares.', s2a: 'El 7 de febrero de 2019 la ciudad contó cerca de una cuarta parte menos de tráfico. El mapa alterna entre un día hábil normal y ese día; mire cómo bajan las barras.', s2b: 'Menos carros, vías más rápidas. Hasta aquí, lo obvio.',
+  s3k: '03 · Y luego no funcionó', s3h: 'Un año después, la misma regla. Las vías no fueron más rápidas.', s3a: '6 de febrero de 2020, la misma restricción. El mapa alterna entre un día hábil normal de ese mes y el día sin carro.', s3b: 'Nadie lo ha explicado. Cualquier modelo que diga conocer esta ciudad tiene que convivir con los dos años.',
+  s4k: '04 · Cuatro febreros', s4h: 'El registro de sensores termina en 2022.', s4a: 'Velocidad típica de día hábil a lo largo del día, en los tramos medidos en los cuatro años. Elija un año en el mapa.',
+  s4n: '2021 fue {a} km/h más rápido que 2019, en un mes que todavía tenía restricciones por la pandemia. En 2022 la hora pico de la tarde, de 17:00 a 19:00, bajó a {b} km/h frente a {c} en 2019.',
+  s4b: 'La ciudad dejó de publicar estas velocidades de sensores en noviembre de 2022. Los años sin medición pública quedan vacíos aquí; no se rellenan.',
+  s5k: '05 · Una mirada más: 2025', s5h: 'Un solo mes, con otro instrumento.', s5a: 'Para septiembre de 2025 la ciudad publicó un día hábil típico de velocidades de Waze, en los mismos tramos. El mapa alterna entre los sensores en septiembre de 2022 y Waze en septiembre de 2025, leído directamente del servidor de la ciudad.',
+  away: 'km/h · fuera de las vías del metro', s5n: 'En {n} tramos fuera de las vías del metro: {a} km/h entonces, {b} ahora. Dos instrumentos pueden leer distinto la misma vía, así que es una comparación aproximada, no una tendencia. Para 2023, 2024 y 2026 no hay ninguna velocidad pública.', s5x: 'El archivo de 2025 no estaba disponible cuando se construyó esta página.',
+  s6k: '06 · Las vías del metro', s6h: 'La Línea 1 va por la Caracas, la Primero de Mayo y la Villavicencio.', s6a: 'En esas vías hay {n} tramos con sensores. {m} tenían lecturas en septiembre de 2022, el último mes completo que usa el modelo; los demás se dejan por fuera, no se rellenan.',
+  s6v: 'km/h · sept. 2022 a sept. 2025', s6n: 'En {n} de esos tramos la velocidad pasó de {a} a {b} km/h mientras se construía la línea sobre ellos, y el resto de la ciudad casi no cambió. La misma advertencia: dos instrumentos.', s6x: 'km/h en el día, sept. 2022',
+  s7k: '07 · El escenario', s7h: 'Quite viajes en carro de esas vías. Mire con atención.', fewer: '{p}% menos', s7v: 'km/h · {p}% menos viajes en carro',
+  s7a: 'El mapa alterna entre lo medido y lo que da el modelo. Casi no se distinguen, y ese es el resultado: un recorte moderado de viajes en carro devuelve una fracción de kilómetro por hora.', s7b: 'Los porcentajes son supuestos. No se encontró ninguna cifra pública de cuántos conductores se pasarán al metro.',
+  o_normal: 'Día hábil normal · feb. {y}', o_carfree: 'Día sin carro · {d}', o_year: 'Febrero de {y}', o_s22: 'Sept. 2022 · sensores', o_s25: 'Sept. 2025 · Waze', o_m22: 'Vías de la Línea 1 · sept. 2022', o_m25: 'Vías de la Línea 1 · sept. 2025', o_what: 'Escenario · {p}% menos viajes en carro', nodata: 'sin lecturas',
+  src0: 'Velocidades medidas · los puntos muestran velocidad, no conteo de vehículos · las calles menores se dibujan para orientarse y no tienen datos', src2: 'Velocidades medidas · sin lecturas a las 12:00 el día sin carro', src3: 'Velocidades medidas', src4: 'Velocidades medidas · día hábil típico de cada febrero · los datos de sensores terminan en nov. 2022', src5: 'Velocidades medidas · dos instrumentos distintos, comparación aproximada · 2025 se lee en vivo del servidor de la ciudad', src6: 'Velocidades medidas · dos instrumentos distintos · estas vías estaban en obra en 2025', src7: 'El escenario es resultado del modelo · un escenario hipotético, no un pronóstico · el tren blanco es una ilustración',
+  tip_to: 'hacia', tip_none: 'sin lectura a esta hora',
+  tk: 'La prueba', th: '¿El modelo se lo ha ganado?', ta: 'Lo que hay que superar es un simple promedio de "día típico". En un día normal nada lo supera, así que el modelo solo cuenta en días en que el tráfico cambia. Pasa si el error del modelo es como máximo 0,80 veces el del promedio. Los días y la nota de aprobación se escribieron antes de descargar los datos.',
+  tcap: 'Error medio en km/h, todos los tramos con sensores de la ciudad · gris: promedio de día típico · color: modelo', avg: 'promedio', model: 'modelo', pass: 'Pasa', fail: 'No pasa', less: 'menos error', more: 'más error', counts: 'cuenta', seen: 'ya visto',
+  'Car-free day': 'Día sin carro', 'Stay-at-home drill': 'Simulacro de aislamiento',
+  tv1: 'Qué suma todo eso', tv1p: 'Pasan {a} de los {b} días que cuentan, así que, según las notas fijadas de antemano, el modelo de toda la ciudad pasa. Ambos son caídas grandes de tráfico en toda la ciudad. En los cuatro días son {c} de {d}: bueno en caídas grandes, inseguro en las moderadas.',
+  tv2: 'En las vías del propio metro', tv2p: 'Días sin carro aprobados allí: {a} de {b}. En esas vías el modelo solo pasa en el simulacro de aislamiento, un cambio mucho mayor que cualquier nivel del metro. Por eso esto es un escenario hipotético y no un pronóstico.',
+  tall: 'Todas las cifras', tt1: 'Todos los tramos con sensores de la ciudad', tt2: 'Una calle en detalle: Calle 134', tt3: 'Las vías del metro en días en que se redujo el tráfico de carros', tt4: 'El escenario por hora del día, velocidad media en las vías del metro, km/h',
+  tcheck: 'Los tramos contados como vías del metro se eligieron por nombre de vía. La línea morada del mapa es el trazado que publica la ciudad.',
+  tcl: 'Una versión anterior y más comprimida del modelo, en doce tramos. En 134 días hábiles normales obtuvo {a} km/h frente a {b} del promedio (razón {r}; se pasa con 1,10): marginal. En el primer corredor estudiado, la Av. Caracas, un modelo ajustado obtuvo {c} km/h frente a {d} en días normales.',
+  h_day: 'Día', h_what: 'Qué pasó', h_counts: 'Cuenta para el resultado', h_segs: 'Tramos', h_avg: 'Error del promedio, km/h', h_model: 'Error del modelo, km/h', h_ratio: 'Razón', h_res: 'Resultado', h_tm: 'Velocidad típica: modelo', h_meas: 'medida', h_norm: 'Normal, km/h', h_measured: 'Medida, km/h', h_mod: 'Modelo, km/h', h_hours: 'Horas', h_base: 'Base medida', h_fewer: '{p}% menos viajes', yes: 'Sí', no_seen: 'No, ya visto',
+  'Morning peak, 06:00-09:00': 'Pico de la mañana, 06:00-09:00', 'Midday, 11:00-14:00': 'Mediodía, 11:00-14:00', 'Evening peak, 16:00-19:00': 'Pico de la tarde, 16:00-19:00', 'All day, 06:00-20:00': 'Todo el día, 06:00-20:00',
+  mk: 'Método y datos', mh: 'Sobre qué está hecho.', ma: 'Solo datos públicos, descargados con scripts del repositorio. Un solo comando reconstruye cada cifra y cada figura de esta página a partir de las descargas originales.',
+  fa1: 'lecturas de velocidad de 15 minutos detrás de los mapas de la ciudad, como {n} promedios horarios', fa2: 'tramos de vía con velocidades de sensores, {n} de ellos dibujados en el mapa', fa3: 'días descargados de toda la ciudad, en {n} meses entre 2019 y 2022', fa4: 'lecturas más de 15 minutos en la Av. Caracas, {n} archivos mensuales, y {m} en la Calle 134', fa5: 'velocidades horarias de Waze de septiembre de 2025, las únicas públicas halladas después de 2022',
+  m1h: 'Medir', m1: 'Los sensores Bitcarrier de la ciudad cronometran dispositivos Wi-Fi y Bluetooth entre dos puntos. Eso da una velocidad por tramo cada 15 minutos. No cuenta vehículos.',
+  m2h: 'Aprender el día típico', m2: 'Para cada tramo y hora se toma el valor central de los días hábiles corrientes. Ese "día típico" es lo que reproduce el mapa y es la referencia que cualquier modelo debe superar.',
+  m3h: 'Responder al cambio', m3: 'Cada tramo recibe una curva que relaciona qué tan lleno está con qué tan rápido se mueve, leída de su propio día típico. Se recorta el tráfico en una proporción declarada y la curva da una nueva velocidad. No se ajusta ningún parámetro.',
+  m4h: 'Probar en días reservados', m4: 'Los días en que el tráfico de verdad cayó se califican contra lo medido. Los días, el tamaño de la caída y la nota de aprobación se escriben antes de descargar los datos.',
+  mdocs: 'Documentos completos (en inglés):', md1: 'auditoría de datos', md2: 'plan de prueba', md3: 'resultados', md4: 'el escenario congelado',
+  lk: 'Los límites', lh: 'Lo que esto deja por fuera.', la: 'El escenario cambia una sola cosa: cuántos viajes en carro y moto usan las vías por donde va la línea. Un metro de verdad cambia mucho más que eso.',
+  l0: 'Esto no es una simulación de cada vehículo de la ciudad. Las velocidades se miden solo en los tramos con sensores de las vías principales; las calles menores y los edificios del mapa están para orientarse y no tienen datos.',
+  l1: 'La troncal de TransMilenio en la Av. Caracas, y qué pasa con ella y con el espacio vial cuando opere el metro.', l2: 'Los viajes nuevos que aparecen cuando una vía se vuelve más rápida.', l3: 'El tráfico que se pasa a vías paralelas o vuelve de ellas.', l4: 'Las motos, una parte creciente del tráfico, que el modelo trata como carros.', l5: 'Todo lo que cambie entre 2022 y la inauguración, incluidas las obras.',
+  ck: 'La calificación', ch: 'Cómo lo sabremos.', ca: 'El escenario se congeló el <b>{d}</b> y sus cifras están en el repositorio. Cuando el metro opere y la ciudad vuelva a publicar velocidades, el mismo script las compara con lo que está escrito aquí.',
+  c1h: 'Medir el cambio', c1: 'La velocidad en las vías del metro después de la inauguración, frente a septiembre de 2022.', c2h: 'Restar la ciudad', c2: 'Se descuenta el cambio en todos los demás tramos con sensores, para no atribuirle al metro lo que cambió en toda la ciudad.', c3h: 'Calificar cuatro respuestas', c3: '5%, 10% y 20% menos viajes en carro, y "sin cambio". Se reporta la que quede más cerca, sea cual sea.',
+  tl_open: 'Línea 1 prevista, marzo · escenario: {a} a {b} km/h', tl_22: 'Velocidades de sensores, hasta nov.', tl_has: 'Velocidades de sensores', tl_25: 'Un mes, vía Waze', tl_27: 'Nada publicado · escenario congelado', tl_none: 'Nada publicado',
+  f1: 'Shockwave Lab es un laboratorio abierto de tráfico: una ciudad y una pregunta por episodio, solo con datos públicos, con las pruebas publicadas antes que los resultados. Bogotá es el primero.',
+  f2: 'Velocidades: Secretaría Distrital de Movilidad de Bogotá, sensores Wi-Fi/Bluetooth Bitcarrier, licencia CC BY 4.0. Las velocidades de Waze de septiembre de 2025 y el trazado y las estaciones del metro vienen del servidor de la misma entidad, no declaran licencia y se leen en vivo desde allí, sin copiarse aquí. Mapa base: OpenFreeMap, © OpenMapTiles, datos de OpenStreetMap. Nada de esto está calibrado ni es un pronóstico. Código, pasos de datos y documentos completos:',
+  built: 'Datos de la página construidos el {d}.', fail_load: 'No se pudieron cargar los datos de la página: ',
+} };
+const asked = new URLSearchParams(location.search).get('lang') || (() => { try { return localStorage.getItem('lang'); } catch (e) { return null; } })() || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
+const LANG = asked === 'es' ? 'es' : 'en';
+const t = (k, v = {}) => String(T[LANG][k] ?? T.en[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n]);
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-t]').forEach((e) => { e.innerHTML = t(e.dataset.t); });
+if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro aliviará el trancón de Bogotá?';
+['en', 'es'].forEach((l) => { const b = document.getElementById('lang-' + l); b.setAttribute('aria-pressed', String(l === LANG)); b.onclick = () => { try { localStorage.setItem('lang', l); } catch (e) { /* private mode */ } location.search = '?lang=' + l; }; });
+
 (async () => {
   const [res, segRows, spRows, scRows, yrRows, septRows] = await Promise.all([
     d3.json('data/results.json'), d3.csv('data/city_segments.csv'), d3.csv('data/city_speeds.csv'), d3.csv('data/metro_scenario.csv'), d3.csv('data/city_years.csv'), d3.csv('data/city_sept.csv').catch(() => [])]);
-  const f1 = d3.format('.1f'), f2 = d3.format('.2f'), sg = d3.format('+.1f');
+  const loc = LANG === 'es' ? d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ''] }) : d3.formatLocale({ decimal: '.', thousands: ',', grouping: [3], currency: ['', ''] });
+  const f1 = loc.format('.1f'), f2 = loc.format('.2f'), sg = loc.format('+.1f'), big = loc.format(',');
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const td = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
   const table = (id, head, rows) => {
-    const t = $(id), tr = document.createElement('tr');
+    const tb = $(id), tr = document.createElement('tr');
     head.forEach(([h, num]) => tr.appendChild(td('th', h, num ? 'n' : '')));
-    t.appendChild(document.createElement('thead')).appendChild(tr);
-    const body = t.appendChild(document.createElement('tbody'));
+    tb.appendChild(document.createElement('thead')).appendChild(tr);
+    const body = tb.appendChild(document.createElement('tbody'));
     rows.forEach((r) => { const row = document.createElement('tr'); r.forEach((c, i) => { const [text, cls] = Array.isArray(c) ? c : [c, '']; row.appendChild(td('td', text, ((head[i][1] ? 'n ' : '') + cls).trim())); }); body.appendChild(row); });
   };
-  const verdict = (ratio) => (ratio <= 0.8 ? ['Pass', 'pass'] : ['Fail', 'fail']);
+  const verdict = (ratio) => (ratio <= 0.8 ? [t('pass'), 'pass'] : [t('fail'), 'fail']);
+  const nice = (day) => new Date(day + 'T12:00:00').toLocaleDateString(LANG === 'es' ? 'es-CO' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  // ---- data
+  // ---------- data
   const parse = (v) => String(v).split(' ').map((x) => (x === '-' || x === '' ? null : +x));
   const speeds = new Map(spRows.map((r) => [r.tid + ' ' + r.year, { normal: parse(r.normal), carfree: parse(r.carfree) }]));
   const years = new Map(yrRows.map((r) => [r.tid + ' ' + r.year, parse(r.normal)]));
-  const sept = new Map(septRows.map((r) => [r.tid, { y2022: parse(r.y2022) }]));
+  const sept = new Map(septRows.map((r) => [r.tid, parse(r.y2022)]));
   const LEVELS = res.scenario.levels, metro = new Map();
   scRows.forEach((r) => {
     if (!metro.has(r.tid)) metro.set(r.tid, { base: Array(14).fill(null), low: Array(14).fill(null), central: Array(14).fill(null), high: Array(14).fill(null) });
     const m = metro.get(r.tid), i = +r.hour - 6; m.base[i] = +r.base_kmh; m.low[i] = +r.low_kmh; m.central[i] = +r.central_kmh; m.high[i] = +r.high_kmh;
   });
-  const segs = segRows.map((r) => ({ tid: r.tid, len: +r.length_m || 500, paths: r.path.split('|').map((p) => p.split(' ').map((q) => q.split(',').map(Number))) }));
+  const live = { line: null, stations: null, waze: null };  // layers read from the city's server after the page opens
+  const KX = Math.cos(4.65 * Math.PI / 180) * 111320, KY = 110574;  // metres per degree at Bogotá
+  const segs = segRows.map((r, i) => {
+    const paths = r.path.split('|').map((p) => p.split(' ').map((q) => q.split(',').map(Number)));
+    const pts = paths.flat(), cum = [0];
+    for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot((pts[j][0] - pts[j - 1][0]) * KX, (pts[j][1] - pts[j - 1][1]) * KY));
+    const total = cum[cum.length - 1] || 1, n = Math.max(1, Math.round(total / 40));
+    return { i, tid: r.tid, road: r.road, towards: r.towards, paths, pts, cum, total, len: +r.length_m || total,
+      box: [d3.min(pts, (q) => q[0]), d3.min(pts, (q) => q[1]), d3.max(pts, (q) => q[0]), d3.max(pts, (q) => q[1])],
+      dots: Array.from({ length: n }, (_, k) => (k + Math.random()) / n) };
+  });
   const series = {
     normal: (year) => (g) => (speeds.get(g.tid + ' ' + year) || {}).normal || null,
     carfree: (year) => (g) => (speeds.get(g.tid + ' ' + year) || {}).carfree || null,
     year: (year) => (g) => years.get(g.tid + ' ' + year) || null,
     metro: (key) => (g) => (metro.get(g.tid) || {})[key] || null,
-    sept: (key) => (g) => (sept.get(g.tid) || {})[key] || null,
+    sept: () => (g) => sept.get(g.tid) || null,
     waze: () => (g) => (live.waze && sept.has(g.tid) && live.waze.get(g.tid)) || null,
   };
+  const onMetro = (g) => metro.has(g.tid), only = (keep, fn) => (g) => (keep(g) ? fn(g) : null);
   // Speed at a fractional hour: straight line between two hourly readings; a missing reading stays missing.
   const at = (arr, clock) => {
     if (!arr) return null;
     const x = Math.max(0, Math.min(13, clock - 6)), i = Math.floor(x), j = Math.min(13, i + 1), a = arr[i], b = arr[j];
     return a == null ? null : b == null ? a : a + (b - a) * (x - i);
   };
-  // Mean over the day of the difference b - a, using only segment-hours where both exist.
   const dayGain = (fa, fb) => { const d = []; segs.forEach((g) => { const a = fa(g), b = fb(g); if (a && b) a.forEach((v, i) => { if (v != null && b[i] != null) d.push(b[i] - v); }); }); return d3.mean(d); };
   const dayMean = (f, keep) => { const d = []; segs.forEach((g) => { if (keep && !keep(g)) return; const a = f(g); if (a) a.forEach((v) => { if (v != null) d.push(v); }); }); return d3.mean(d); };
-
-  // ---- the moving map
   const colour = d3.scaleThreshold([15, 22, 30], ['#ff2b2b', '#ff9a1a', '#ffe45c', '#35d6e0']);  // jammed, slow, moving, flowing
-  const SPEEDUP = 120;  // dots move at the measured speed, 120 times faster than life
-  const DAY_SECS = 24;  // one pass from 06:00 to 20:00
-  // For the whole-city view, ignore the thin far ends so the built-up area fills the frame.
-  const extentOf = (list, trim) => { const pts = list.flatMap((g) => g.paths.flat()), xs = pts.map((q) => q[0]).sort(d3.ascending), ys = pts.map((q) => q[1]).sort(d3.ascending), lo = trim ? 0.015 : 0, hi = 1 - lo; return [[d3.quantileSorted(xs, lo), d3.quantileSorted(xs, hi)], [d3.quantileSorted(ys, lo), d3.quantileSorted(ys, hi)]]; };
 
-  const live = { line: null, stations: null, waze: null };
-  const makeMap = (host, title, tag, getSeries, focus, opts) => {
-    const pane = el('div', 'pane'), roads = document.createElement('canvas'), canvas = document.createElement('canvas'), v = el('div', 'v');
-    pane.append(roads, canvas, el('div', 't mono', '<span>' + title + '</span><em>' + tag + '</em>'), v); host.appendChild(pane);
-    const W = pane.clientWidth, H = pane.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    [roads, canvas].forEach((c) => { c.width = W * dpr; c.height = H * dpr; });
-    const ctx = canvas.getContext('2d'), rc = roads.getContext('2d'); ctx.scale(dpr, dpr); rc.scale(dpr, dpr);
-    const shown = focus ? segs.filter(focus) : segs;
-    let [[lon0, lon1], [lat0, lat1]] = extentOf(shown, !focus);
-    if (focus) { const mx = (lon1 - lon0) * 0.35, my = (lat1 - lat0) * 0.12; lon0 -= mx; lon1 += mx; lat0 -= my; lat1 += my; }
-    const kx = Math.cos((lat0 + lat1) / 2 * Math.PI / 180), small = H < 230, padTop = small ? 10 : H < 380 ? 28 : 56, padBottom = small ? 6 : H < 380 ? 34 : 56, padX = small ? 4 : 14;
-    const k = Math.min((W - 2 * padX) / ((lon1 - lon0) * kx), (H - padTop - padBottom) / (lat1 - lat0));
-    const ox = (W - (lon1 - lon0) * kx * k) / 2, oy = padTop + (H - padTop - padBottom - (lat1 - lat0) * k) / 2;
-    const project = ([lon, lat]) => [ox + (lon - lon0) * kx * k, oy + (lat1 - lat) * k];
-    const metresPerPx = 111320 / k, size = Math.max(1.3, Math.min(4, 2.8 * Math.sqrt(W * H) / 560)) * (focus ? 1.3 : 1);
-    const lines = segs.map((g) => {
-      const arr = getSeries(g), off = size * 0.7;
-      // Shift each direction slightly to its right so the two carriageways do not sit on top of each other.
-      const pts = g.paths.flatMap((path) => path.map(project)).map((q, i, a) => { const u = a[Math.max(0, i - 1)], w = a[Math.min(a.length - 1, i + 1)], dx = w[0] - u[0], dy = w[1] - u[1], n = Math.hypot(dx, dy) || 1; return [q[0] - dy / n * off, q[1] + dx / n * off]; });
-      const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      const gap = Math.max(240, metresPerPx * size * 3.2), n = arr ? Math.max(1, Math.round(g.len / gap)) : 0;
-      return { arr, pts, cum, len: g.len, dots: Array.from({ length: n }, (_, i) => (i + Math.random()) / n) };
-    });
-    rc.lineCap = 'round'; rc.lineJoin = 'round';
-    lines.forEach((l) => { rc.strokeStyle = l.arr ? '#2d2c28' : '#1c1c1a'; rc.lineWidth = l.arr ? Math.max(1, size * 0.8) : 0.7; rc.beginPath(); l.pts.forEach((q, i) => (i ? rc.lineTo(q[0], q[1]) : rc.moveTo(q[0], q[1]))); rc.stroke(); });
-    // Metro Line 1: the city's published alignment and stations when they load, else nothing is drawn.
-    let train = null;
-    if (live.line) {
-      const mp = live.line.map((path) => path.map(project));
-      [['#0e0e0d', size * 2.4 + 3], ['#d58bff', size * 1.2 + 1.5]].forEach(([c, w]) => { rc.strokeStyle = c; rc.lineWidth = w; mp.forEach((path) => { rc.beginPath(); path.forEach((q, i) => (i ? rc.lineTo(q[0], q[1]) : rc.moveTo(q[0], q[1]))); rc.stroke(); }); });
-      (live.stations || []).forEach((s) => { const q = project([s.lon, s.lat]); rc.fillStyle = '#fff'; rc.strokeStyle = '#d58bff'; rc.lineWidth = 1.5; rc.beginPath(); rc.arc(q[0], q[1], Math.max(2, size * (focus ? 1.5 : 0.9)), 0, 6.283); rc.fill(); rc.stroke(); });
-      if (!small) {
-        const longest = mp.reduce((a, b) => (b.length > a.length ? b : a)), ends = [longest[0], longest[longest.length - 1]].sort((a, b) => a[1] - b[1]);
-        rc.font = '500 11px "IBM Plex Mono", monospace'; rc.fillStyle = '#d58bff'; const right = ends[0][0] + 110 > W; rc.textAlign = right ? 'right' : 'left';
-        rc.fillText('METRO LINE 1', ends[0][0] + (right ? -10 : 10), ends[0][1] - 6);
-        if (focus) { const c = [0]; for (let i = 1; i < longest.length; i++) c.push(c[i - 1] + Math.hypot(longest[i][0] - longest[i - 1][0], longest[i][1] - longest[i - 1][1])); train = { pts: longest, cum: c, s: Math.random() }; }
-      }
-    }
-    return { v, step(dt, clock) {
-      // Fade the last frame instead of wiping it, so each dot leaves a short trail.
-      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = dt ? 'rgba(0,0,0,0.34)' : 'rgba(0,0,0,1)'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
-      let sum = 0, cnt = 0;
-      for (const l of lines) {
-        const sp = at(l.arr, clock); if (sp == null) continue;
-        sum += sp; cnt++;
-        ctx.fillStyle = colour(sp);
-        const total = l.cum[l.cum.length - 1], ds = sp / 3.6 * SPEEDUP * dt / l.len;
-        for (let d = 0; d < l.dots.length; d++) {
-          let s = l.dots[d] + ds; if (s >= 1) s -= Math.floor(s); l.dots[d] = s;
-          const target = s * total; let i = 1; while (i < l.cum.length - 1 && l.cum[i] < target) i++;
-          const f = (target - l.cum[i - 1]) / ((l.cum[i] - l.cum[i - 1]) || 1), a = l.pts[i - 1], b = l.pts[i];
-          ctx.fillRect(a[0] + (b[0] - a[0]) * f - size / 2, a[1] + (b[1] - a[1]) * f - size / 2, size, size);
-        }
-      }
-      if (train && opts && opts.train) {  // one train running end to end, for illustration only
-        train.s = (train.s + dt / 14) % 2; const u = train.s <= 1 ? train.s : 2 - train.s, total = train.cum[train.cum.length - 1], target = u * total;
-        let i = 1; while (i < train.cum.length - 1 && train.cum[i] < target) i++;
-        const f = (target - train.cum[i - 1]) / ((train.cum[i] - train.cum[i - 1]) || 1), a = train.pts[i - 1], b = train.pts[i];
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d58bff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, size * 2.4, 0, 6.283); ctx.fill(); ctx.stroke();
-      }
-      const mean = cnt ? sum / cnt : null;
-      v.innerHTML = mean == null ? '<small>no readings this hour</small>' : f1(mean) + '<small>km/h</small>';
-      return mean;
-    } };
-  };
-
-  // ---- numbers in the text
-  const onMetro = (g) => metro.has(g.tid), allDay = res.scenario.periods.find((q) => q.hours.startsWith('All day'));
+  // ---------- numbers in the text
+  const allDay = res.scenario.periods.find((q) => q.hours.startsWith('All day'));
   const inAllYears = (g) => res.years.every((y) => years.has(g.tid + ' ' + y.year));
-  const gain = (id, v) => { const e = $(id); e.className = 'num ' + (v > 0.5 ? 'up' : v < -0.5 ? 'down' : 'flat'); e.innerHTML = sg(v) + '<small>km/h over the day</small>'; };
-  $('n-segs').textContent = segs.length;
+  const gain = (id, v) => { const e = $(id); e.className = 'num ' + (v > 0.5 ? 'up' : v < -0.5 ? 'down' : 'flat'); e.innerHTML = sg(v) + '<small>' + t('overday') + '</small>'; };
+  $('s1a').textContent = t('s1a', { n: segs.length });
   gain('n-2019', dayGain(series.normal(2019), series.carfree(2019)));
   gain('n-2020', dayGain(series.normal(2020), series.carfree(2020)));
   const yearMeans = res.years.map((y) => ({ ...y, mean: dayMean(series.year(y.year), inAllYears), evening: d3.mean(segs.filter(inAllYears).flatMap((g) => [17, 18].map((h) => years.get(g.tid + ' ' + y.year)[h - 6]).filter((x) => x != null))) }));
   yearMeans.forEach((y) => $('n-years').appendChild(el('div', '', '<b>' + f1(y.mean) + '</b><span class="mono">' + y.year + '</span>')));
   const ym = Object.fromEntries(yearMeans.map((y) => [y.year, y]));
-  $('n-years-note').textContent = '2021 ran ' + f1(ym[2021].mean - ym[2019].mean) + ' km/h faster than 2019, in a month that still had pandemic restrictions. By 2022 the evening rush, 17:00 to 19:00, was down to ' + f1(ym[2022].evening) + ' km/h against ' + f1(ym[2019].evening) + ' in 2019.';
-  $('n-metro').textContent = res.scenario.segments_total + ' sensor stretches sit on those roads. ' + res.scenario.segments_with_data + ' of them had readings in September 2022, the last full month the model uses; the rest are left out, not filled in.';
+  $('n-years-note').textContent = t('s4n', { a: f1(ym[2021].mean - ym[2019].mean), b: f1(ym[2022].evening), c: f1(ym[2019].evening) });
+  $('n-metro').textContent = t('s6a', { n: res.scenario.segments_total, m: res.scenario.segments_with_data });
   const wz = res.waze;
   if (wz) {
-    $('n-2025').className = 'num flat'; $('n-2025').innerHTML = sg(wz.rest.change) + '<small>km/h · away from the metro\'s roads</small>';
-    $('n-2025-note').textContent = 'Across ' + wz.rest.segments + ' stretches away from the metro\'s roads: ' + f1(wz.rest.y2022) + ' km/h then, ' + f1(wz.rest.y2025) + ' now. Two instruments can read the same road differently, so this is a rough comparison, not a trend.';
-    $('n-metro-v').innerHTML = sg(wz.metro.change) + '<small>km/h · Sept 2022 to Sept 2025</small>';
-    $('n-metro-note').textContent = 'On ' + wz.metro.segments + ' of those stretches, speeds went from ' + f1(wz.metro.y2022) + ' to ' + f1(wz.metro.y2025) + ' km/h while the line was being built along them, and the rest of the city barely moved. Same caveat: two instruments.';
+    $('n-2025').className = 'num flat'; $('n-2025').innerHTML = sg(wz.rest.change) + '<small>' + t('away') + '</small>';
+    $('n-2025-note').textContent = t('s5n', { n: wz.rest.segments, a: f1(wz.rest.y2022), b: f1(wz.rest.y2025) });
+    $('n-metro-v').innerHTML = sg(wz.metro.change) + '<small>' + t('s6v') + '</small>';
+    $('n-metro-note').textContent = t('s6n', { n: wz.metro.segments, a: f1(wz.metro.y2022), b: f1(wz.metro.y2025) });
   } else {
-    $('n-2025-note').textContent = 'The 2025 file was not available when this page was built.';
-    $('n-metro-v').innerHTML = f1(allDay.base) + '<small>km/h over the day, Sept 2022</small>';
+    $('n-2025-note').textContent = t('s5x');
+    $('n-metro-v').innerHTML = f1(allDay.base) + '<small>' + t('s6x') + '</small>';
   }
+  d3.range(2019, 2029).forEach((y) => $('rail').appendChild(el('span', y <= 2022 ? 'has' : y === 2025 ? 'one' : y === 2028 ? 'open' : '', "'" + String(y).slice(2))));
 
-  // ---- story steps: which maps the pinned stage shows
-  const state = { step: -1, clock: 6, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, level: 'central' };
-  const maps = $('maps');
-  let panes = [], tick = () => {};
-  const setWhatIf = () => { const l = LEVELS.find((q) => q.key === state.level); $('n-whatif').innerHTML = sg(allDay[l.key] - allDay.base) + '<small>km/h · ' + l.share_pct + '% fewer car trips</small>'; [...$('pick').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.level))); };
-  LEVELS.forEach((l) => { const b = el('button', '', l.share_pct + '% fewer'); b.dataset.k = l.key; b.onclick = () => { state.level = l.key; setWhatIf(); if (state.step === 7) show(7, true); }; $('pick').appendChild(b); });
-  setWhatIf();
+  // ---------- the 3D map: streets and buildings from OpenStreetMap, measured speeds on top
+  const FONT = ['Noto Sans Regular'], roads = (classes) => ['match', ['get', 'class'], classes, true, false];
+  const width = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 10, a, 14, b, 18, c];
+  const style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sources: { omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0e0e0d' } },
+      { id: 'park', type: 'fill', source: 'omt', 'source-layer': 'park', paint: { 'fill-color': '#10160f' } },
+      { id: 'wood', type: 'fill', source: 'omt', 'source-layer': 'landcover', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#0f140e' } },
+      { id: 'water', type: 'fill', source: 'omt', 'source-layer': 'water', paint: { 'fill-color': '#0a161b' } },
+      { id: 'road-minor', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 12, filter: roads(['minor', 'service', 'track']), paint: { 'line-color': '#1b1b18', 'line-width': width(0.2, 1.2, 12) } },
+      { id: 'road-mid', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: roads(['tertiary', 'secondary']), paint: { 'line-color': '#22211d', 'line-width': width(0.4, 2.4, 18) } },
+      { id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: roads(['primary', 'trunk', 'motorway']), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2c2b26', 'line-width': width(0.8, 4, 26) } },
+      { id: 'buildings', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-extrusion-color': '#1f1e1b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.9 } },
+      { id: 'road-label', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 12.5, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10, 17, 14] }, paint: { 'text-color': '#a19d91', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.6 } },
+      { id: 'place-label', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 10.5, filter: roads(['suburb', 'neighbourhood', 'quarter']), layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12 }, paint: { 'text-color': '#6b675d', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.4 } },
+    ] };
+  const phone = () => innerWidth <= 860;
+  const CAMS = { city: { center: [-74.1, 4.655], zoom: 11.25, pitch: 54, bearing: -14 }, city2: { center: [-74.1, 4.655], zoom: 11.25, pitch: 54, bearing: 18 }, flat: { center: [-74.1, 4.655], zoom: 11.3, pitch: 36, bearing: 0 },
+    metro: { center: [-74.122, 4.612], zoom: 12.1, pitch: 58, bearing: 28 }, caracas: { center: [-74.0715, 4.626], zoom: 14.4, pitch: 68, bearing: -18 } };
+  const map = new maplibregl.Map({ container: 'map', style, ...CAMS.city, zoom: CAMS.city.zoom - (phone() ? 0.9 : 0), minZoom: 9, maxPitch: 75, maxBounds: [[-74.75, 4.1], [-73.5, 5.2]], cooperativeGestures: true, attributionControl: { compact: true } });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+  // A strip of ground beside each sensor stretch, raised into a bar: the slower the road, the taller the bar.
+  const strip = (g, near, far) => {
+    const side = (off) => g.pts.map((q, i, a) => { const u = a[Math.max(0, i - 1)], w = a[Math.min(a.length - 1, i + 1)], dx = (w[0] - u[0]) * KX, dy = (w[1] - u[1]) * KY, n = Math.hypot(dx, dy) || 1; return [q[0] + dy / n * off / KX, q[1] - dx / n * off / KY]; });
+    const a = side(near), b = side(far).reverse();
+    return { type: 'Feature', id: g.i, properties: {}, geometry: { type: 'Polygon', coordinates: [[...a, ...b, a[0]]] } };
+  };
+  const fc = (features) => ({ type: 'FeatureCollection', features });
+  const state = { step: -1, opt: 0, clock: 6, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, level: 'central', bars: true, picked: false, lastSwap: 0, ready: false };
+  map.once('style.load', () => {
+    map.addSource('wide', { type: 'geojson', data: fc(segs.map((g) => strip(g, 15, 95))) });
+    map.addSource('thin', { type: 'geojson', data: fc(segs.map((g) => strip(g, 3, 15))) });
+    map.addSource('lines', { type: 'geojson', data: fc(segs.map((g) => ({ type: 'Feature', id: g.i, properties: {}, geometry: { type: 'MultiLineString', coordinates: g.paths } }))) });
+    const col = ['coalesce', ['feature-state', 'c'], '#2d2c28'], h = (k) => ['*', k, ['coalesce', ['feature-state', 'h'], 0]];
+    map.addLayer({ id: 'seg-line', type: 'line', source: 'lines', layout: { 'line-cap': 'round' }, paint: { 'line-color': col, 'line-opacity': 0.55, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 1.2, 14, 3, 18, 16] } }, 'buildings');
+    map.addLayer({ id: 'seg-hit', type: 'line', source: 'lines', paint: { 'line-opacity': 0, 'line-width': 16 } });
+    map.addLayer({ id: 'bars-wide', type: 'fill-extrusion', source: 'wide', maxzoom: 13, paint: { 'fill-extrusion-color': col, 'fill-extrusion-height': h(16), 'fill-extrusion-opacity': 0.82 } });
+    map.addLayer({ id: 'bars-thin', type: 'fill-extrusion', source: 'thin', minzoom: 13, paint: { 'fill-extrusion-color': col, 'fill-extrusion-height': h(3), 'fill-extrusion-opacity': 0.82 } });
+    map.addSource('metro', { type: 'geojson', data: fc([]) });
+    map.addSource('stations', { type: 'geojson', data: fc([]) });
+    map.addLayer({ id: 'metro-glow', type: 'line', source: 'metro', paint: { 'line-color': '#d58bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 9, 16, 30], 'line-blur': 10, 'line-opacity': 0.35 } });
+    map.addLayer({ id: 'metro-line', type: 'line', source: 'metro', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#d58bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 8] } });
+    map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 15, 8], 'circle-color': '#fff', 'circle-stroke-color': '#d58bff', 'circle-stroke-width': 2 } });
+    map.addLayer({ id: 'station-names', type: 'symbol', source: 'stations', minzoom: 11.6, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#e9c8ff', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.6 } });
+    state.ready = true; drawMetro(); show(Math.max(0, state.step), true);
+  });
+  const drawMetro = () => {
+    if (!state.ready) return;
+    if (live.line) map.getSource('metro').setData(fc([{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: live.line } }]));
+    if (live.stations) map.getSource('stations').setData(fc(live.stations.map((s) => ({ type: 'Feature', properties: { name: s.name }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } }))));
+  };
+
+  // ---------- story steps: what the map shows and where the camera flies
+  const lv = () => LEVELS.find((q) => q.key === state.level);
   const scenes = [
-    () => [['Normal weekday · Feb 2019', 'measured', series.normal(2019)]],
-    () => [['Normal weekday · Feb 2019', 'measured', series.normal(2019)]],
-    () => [['Normal weekday', 'Feb 2019', series.normal(2019)], ['Car-free day', '7 Feb 2019', series.carfree(2019)]],
-    () => [['Normal weekday', 'Feb 2020', series.normal(2020)], ['Car-free day', '6 Feb 2020', series.carfree(2020)]],
-    () => res.years.map((y) => ['February ' + y.year, y.weekdays + ' weekdays', series.year(y.year)]),
-    () => [['September 2022 · sensors', 'measured', series.sept('y2022')]].concat(live.waze ? [['September 2025 · Waze', 'measured', series.waze()]] : []),
-    () => (live.waze ? [['Line 1 roads · Sept 2022', 'sensors', (g) => (onMetro(g) ? series.sept('y2022')(g) : null), onMetro], ['Line 1 roads · Sept 2025', 'Waze', (g) => (onMetro(g) ? series.waze()(g) : null), onMetro]]
-      : [['Roads Line 1 follows · Sept 2022', 'measured', series.metro('base'), onMetro]]),
-    () => [['Sept 2022', 'measured', series.metro('base'), onMetro, { train: false }], ['What-if · ' + LEVELS.find((q) => q.key === state.level).share_pct + '% fewer car trips', 'model', series.metro(state.level), onMetro, { train: true }]],
+    { cam: 'city', src: 'src0', opts: () => [[t('o_normal', { y: 2019 }), series.normal(2019)]] },
+    { cam: 'city', src: 'src0', opts: () => [[t('o_normal', { y: 2019 }), series.normal(2019)]] },
+    { cam: 'city2', src: 'src2', opts: () => [[t('o_normal', { y: 2019 }), series.normal(2019)], [t('o_carfree', { d: nice('2019-02-07') }), series.carfree(2019)]] },
+    { cam: 'city', src: 'src3', opts: () => [[t('o_normal', { y: 2020 }), series.normal(2020)], [t('o_carfree', { d: nice('2020-02-06') }), series.carfree(2020)]] },
+    { cam: 'flat', src: 'src4', opts: () => res.years.map((y) => [t('o_year', { y: y.year }), series.year(y.year)]) },
+    { cam: 'city2', src: 'src5', opts: () => [[t('o_s22'), series.sept()]].concat(live.waze ? [[t('o_s25'), series.waze()]] : []) },
+    { cam: 'metro', src: 'src6', opts: () => (live.waze ? [[t('o_m22'), only(onMetro, series.sept())], [t('o_m25'), only(onMetro, series.waze())]] : [[t('o_m22'), series.metro('base')]]) },
+    { cam: 'caracas', src: 'src7', train: true, opts: () => [[t('o_m22'), series.metro('base')], [t('o_what', { p: lv().share_pct }), series.metro(state.level)]] },
   ];
-  const sources = ['Measured speeds · dots show speed, not vehicle counts', 'Measured speeds · dots show speed, not vehicle counts', 'Measured speeds · no readings at 12:00 on the car-free day', 'Measured speeds', 'Measured speeds · typical weekday of each February · sensor data ends Nov 2022', 'Measured speeds · two different instruments, so a rough comparison · 2025 is read live from the city\'s server', 'Measured speeds · two different instruments · these roads were under construction in 2025', 'Right-hand map is model output · a what-if scenario, not a forecast · the white train is an illustration'];
+  let opts = [];   // the current step's choices: { label, arr per segment, hourly mean }
+  const setOpt = (k) => { state.opt = k; [...$('ov').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); paint(true); };
   const show = (i, force) => {
     if (i === state.step && !force) return;
-    state.step = i;
-    const list = scenes[i]();
-    maps.className = 'maps n' + list.length; maps.replaceChildren();
-    panes = list.map(([title, tag, fn, focus, opts]) => makeMap(maps, title, tag, fn, focus, opts));
-    $('src').textContent = sources[i];
+    const moved = i !== state.step; state.step = i;
+    const sc = scenes[i];
+    opts = sc.opts().map(([label, fn]) => { const arr = segs.map(fn); return { label, arr, mean: d3.range(14).map((hh) => d3.mean(arr, (a) => (a ? a[hh] : null))) }; });
+    if (moved) { state.opt = 0; state.picked = false; state.lastSwap = performance.now(); } else state.opt = Math.min(state.opt, opts.length - 1);
+    $('ov').replaceChildren(...opts.map((o, k) => { const b = el('button', 'mono', '<span>' + o.label + '</span><b></b>'); b.setAttribute('aria-pressed', String(k === state.opt)); b.onclick = () => { state.picked = true; setOpt(k); }; return b; }));
+    $('src').textContent = t(sc.src);
     document.querySelectorAll('.step').forEach((s) => s.classList.toggle('on', +s.dataset.step === i));
-    tick = (dt) => { const m = panes.map((mp) => mp.step(dt, state.clock)); if (i === 1 && m[0] != null) $('n-now').innerHTML = f1(m[0]) + '<small>km/h at ' + clockText(state.clock) + '</small>'; };
-    tick(0);
+    if (moved && state.ready) { const c = CAMS[sc.cam], to = { ...c, zoom: c.zoom - (phone() ? 0.9 : 0) }; matchMedia('(prefers-reduced-motion: reduce)').matches ? map.jumpTo(to) : map.flyTo({ ...to, duration: 2600, essential: true }); }
+    paint(true);
   };
+  // Colour and bar height for every stretch at the current time.
+  let lastPaint = 0;
+  const paint = (now) => {
+    if (!state.ready || !opts.length) return;
+    const t0 = performance.now(); if (!now && t0 - lastPaint < 110) return; lastPaint = t0;
+    const arr = opts[state.opt].arr;
+    for (const g of segs) {
+      const v = at(arr[g.i], state.clock), st = v == null ? { c: '#2d2c28', h: 0 } : { c: colour(v), h: state.bars ? Math.max(0.4, 34 - v) : 0 };
+      if (g.c === st.c && g.h === st.h) continue; g.c = st.c; g.h = st.h;
+      ['lines', 'wide', 'thin'].forEach((s) => map.setFeatureState({ source: s, id: g.i }, st));
+    }
+    [...$('ov').children].forEach((b, k) => { const v = at(opts[k].mean, state.clock); b.lastChild.innerHTML = v == null ? '–' : f1(v) + ' <span style="font:500 10px var(--mono)">km/h</span>'; });
+    if (state.step === 1) { const v = at(opts[0].mean, state.clock); if (v != null) $('n-now').innerHTML = f1(v) + '<small>' + t('now', { t: clockText(state.clock) }) + '</small>'; }
+  };
+
+  // ---------- the moving cars, drawn over the map
+  const cars = $('cars'), ctx = cars.getContext('2d');
+  const fit = () => { const r = cars.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cars.width = r.width * dpr; cars.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const along = (g, s) => { const target = s * g.total; let i = 1; while (i < g.cum.length - 1 && g.cum[i] < target) i++; const f = (target - g.cum[i - 1]) / ((g.cum[i] - g.cum[i - 1]) || 1), a = g.pts[i - 1], b = g.pts[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  let trainS = 0, trainLine = null;
+  const drawCars = (dt) => {
+    const W = cars.clientWidth, H = cars.clientHeight; ctx.clearRect(0, 0, W, H);
+    if (!state.ready || !opts.length) return;
+    const z = map.getZoom(), bnd = map.getBounds(), w0 = bnd.getWest(), e0 = bnd.getEast(), s0 = bnd.getSouth(), n0 = bnd.getNorth();
+    const stride = z < 11.6 ? 8 : z < 12.8 ? 4 : z < 14.2 ? 2 : 1, speedup = Math.max(6, Math.min(120, 120 * Math.pow(2, 11 - z)));
+    const r = Math.max(1.5, Math.min(7, 1.5 + (z - 10.5) * 1.05)), car = z >= 14.5, arr = opts[state.opt].arr;
+    for (const g of segs) {
+      const v = at(arr[g.i], state.clock); if (v == null) continue;
+      const ds = v / 3.6 * speedup * dt / g.total, seen = !(g.box[2] < w0 || g.box[0] > e0 || g.box[3] < s0 || g.box[1] > n0);
+      if (seen) { ctx.fillStyle = colour(v); ctx.strokeStyle = '#0e0e0d'; ctx.lineWidth = 1; }
+      for (let d = 0; d < g.dots.length; d++) {
+        let s = g.dots[d] + ds; if (s >= 1) s -= Math.floor(s); g.dots[d] = s;
+        if (!seen || d % stride) continue;
+        const p = map.project(along(g, s));
+        if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
+        if (car) {  // close up, draw a small car pointing along the road
+          const q = map.project(along(g, Math.min(0.9999, s + 6 / g.total))), ang = Math.atan2(q.y - p.y, q.x - p.x);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang); ctx.fillRect(-r * 1.3, -r * 0.6, r * 2.6, r * 1.2); ctx.strokeRect(-r * 1.3, -r * 0.6, r * 2.6, r * 1.2); ctx.restore();
+        } else { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); }
+      }
+    }
+    if (scenes[state.step].train && state.opt === 1 && trainLine) {  // one train running end to end, for illustration only
+      trainS = (trainS + dt / 16) % 2; const u = trainS <= 1 ? trainS : 2 - trainS, p = map.project(along(trainLine, u));
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d58bff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2 + 3, 0, 6.283); ctx.fill(); ctx.stroke();
+    }
+  };
+
+  // ---------- hover or tap a stretch to read it
+  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, maxWidth: '300px', offset: 12 });
+  const tip = (e) => {
+    const f = e.features && e.features[0]; if (!f) return;
+    const g = segs[f.id];
+    popup.setLngLat(e.lngLat).setHTML('<b>' + g.road + '</b><i>' + t('tip_to') + ' ' + g.towards.replace(/;/g, ' · ') + ' · ' + big(Math.round(g.len)) + ' m</i><br>' + opts.map((o) => { const v = at(o.arr[g.i], state.clock); return o.label + ': ' + (v == null ? '<i>' + t('tip_none') + '</i>' : '<span style="color:' + colour(v) + '">' + f1(v) + ' km/h</span>'); }).join('<br>') + '<br><i>' + clockText(state.clock) + '</i>').addTo(map);
+  };
+  map.on('mousemove', 'seg-hit', (e) => { map.getCanvas().style.cursor = 'pointer'; tip(e); });
+  map.on('mouseleave', 'seg-hit', () => { map.getCanvas().style.cursor = ''; popup.remove(); });
+  map.on('click', 'seg-hit', tip);
+
+  // ---------- fly to a road
+  const goto = $('goto'), byRoad = d3.rollups(segs, (v) => v, (g) => g.road).filter(([, v]) => v.length >= 3).sort((a, b) => d3.descending(a[1].length, b[1].length)).slice(0, 40).sort((a, b) => d3.ascending(a[0], b[0]));
+  goto.append(new Option(t('goto'), ''), new Option(t('whole'), '*'), ...byRoad.map(([road]) => new Option(road, road)));
+  goto.setAttribute('aria-label', t('goto'));
+  goto.onchange = () => {
+    if (goto.value === '*') map.flyTo({ ...CAMS.city, duration: 1800 });
+    else if (goto.value) { const v = byRoad.find(([road]) => road === goto.value)[1]; map.fitBounds([[d3.min(v, (g) => g.box[0]), d3.min(v, (g) => g.box[1])], [d3.max(v, (g) => g.box[2]), d3.max(v, (g) => g.box[3])]], { padding: 70, pitch: 62, bearing: map.getBearing(), maxZoom: 15.5, duration: 2200 }); }
+    goto.value = '';
+  };
+  $('bars3d').onclick = () => { state.bars = !state.bars; $('bars3d').setAttribute('aria-pressed', String(state.bars)); segs.forEach((g) => { g.h = -1; }); paint(true); };
+
+  // ---------- what-if level buttons
+  const setWhatIf = () => { const l = lv(); $('n-whatif').innerHTML = sg(allDay[l.key] - allDay.base) + '<small>' + t('s7v', { p: l.share_pct }) + '</small>'; [...$('pick').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.level))); };
+  LEVELS.forEach((l) => { const b = el('button', '', t('fewer', { p: l.share_pct })); b.dataset.k = l.key; b.onclick = () => { state.level = l.key; setWhatIf(); if (state.step === 7) { show(7, true); state.picked = true; setOpt(1); } }; $('pick').appendChild(b); });
+  setWhatIf();
+
+  // ---------- clock, scrolling, the frame loop
   const clockText = (c) => String(Math.floor(c)).padStart(2, '0') + ':' + String(Math.floor((c % 1) * 60)).padStart(2, '0');
   const stepEls = [...document.querySelectorAll('.step')];
-  const onScroll = () => { const line = innerHeight * (innerWidth <= 860 ? 0.8 : 0.6); let cur = 0; stepEls.forEach((s, i) => { if (s.getBoundingClientRect().top < line) cur = i; }); show(cur); };
+  const onScroll = () => { const line = innerHeight * (phone() ? 0.85 : 0.6); let cur = 0; stepEls.forEach((s, i) => { if (s.getBoundingClientRect().top < line) cur = i; }); show(cur); };
   addEventListener('scroll', onScroll, { passive: true });
-  let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => show(state.step, true), 200); });
-
+  addEventListener('resize', () => { map.resize(); fit(); });
   const play = $('play'), scrub = $('scrub');
-  const setPlay = (on) => { state.playing = on; play.setAttribute('aria-pressed', String(on)); play.textContent = on ? 'Pause' : 'Play'; };
+  const setPlay = (on) => { state.playing = on; play.setAttribute('aria-pressed', String(on)); play.textContent = on ? t('pause') : t('play'); };
   play.onclick = () => setPlay(!state.playing);
-  scrub.oninput = () => { state.clock = +scrub.value; $('clock').textContent = clockText(state.clock); if (!state.playing) tick(0); };
+  scrub.oninput = () => { state.clock = +scrub.value; $('clock').textContent = clockText(state.clock); paint(true); };
   setPlay(state.playing);
+  const DAY_SECS = 28;
   let last = null;
   const frame = (now) => {
     const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
     if (state.playing) {
       state.clock += dt * 14 / DAY_SECS; if (state.clock >= 20) state.clock = 6;
       scrub.value = state.clock; $('clock').textContent = clockText(state.clock);
-      tick(dt);
+      // In a comparison step, swap between the choices until the reader picks one.
+      if (!state.picked && opts.length > 1 && now - state.lastSwap > 5200) { state.lastSwap = now; setOpt((state.opt + 1) % opts.length); }
+      paint(false);
     }
+    drawCars(state.playing ? dt : 0);
     requestAnimationFrame(frame);
   };
-  d3.range(2019, 2029).forEach((y) => $('rail').appendChild(el('span', y <= 2022 ? 'has' : y === 2025 ? 'one' : y === 2028 ? 'open' : '', "'" + String(y).slice(2))));
-  onScroll(); if (state.step < 0) show(0);
+  fit(); onScroll(); if (state.step < 0) show(0);
+  requestAnimationFrame(frame);
 
-  // ---- layers read live from the city's open-data server. They state no licence, so they are not copied
-  // into this site; if the server does not answer, the page simply goes without them.
+  // ---------- layers read live from the city's open-data server. They state no licence, so they are not
+  // copied into this site; if the server does not answer, the page simply goes without them.
   const SDM = 'https://services2.arcgis.com/NEwhEo9GGSHXcRXV/arcgis/rest/services/';
   const query = (service, params) => d3.json(SDM + service + '/FeatureServer/0/query?' + new URLSearchParams({ where: '1=1', f: 'json', outSR: 4326, ...params }));
-  const redraw = () => show(state.step, true);
-  query('PLMB', { geometryPrecision: 5 }).then((d) => { live.line = d.features.flatMap((f) => f.geometry.paths); redraw(); }).catch(() => {});
-  query('Estaciones_Metro', { outFields: 'RefName', geometryPrecision: 5 }).then((d) => { live.stations = d.features.map((f) => { const r = f.geometry.rings[0]; return { name: f.attributes.RefName, lon: d3.mean(r, (q) => q[0]), lat: d3.mean(r, (q) => q[1]) }; }); redraw(); }).catch(() => {});
+  query('PLMB', { geometryPrecision: 5 }).then((d) => {
+    live.line = d.features.flatMap((f) => f.geometry.paths);
+    const pts = live.line.reduce((a, b) => (b.length > a.length ? b : a)), cum = [0];
+    for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot((pts[j][0] - pts[j - 1][0]) * KX, (pts[j][1] - pts[j - 1][1]) * KY));
+    trainLine = { pts, cum, total: cum[cum.length - 1] }; drawMetro();
+  }).catch(() => {});
+  query('Estaciones_Metro', { outFields: 'RefName', geometryPrecision: 5 }).then((d) => { live.stations = d.features.map((f) => { const r = f.geometry.rings[0]; return { name: String(f.attributes.RefName || '').replace(/-\d+$/, ''), lon: d3.mean(r, (q) => q[0]), lat: d3.mean(r, (q) => q[1]) }; }); drawMetro(); }).catch(() => {});
   (async () => {
     const rows = [];
     for (let offset = 0; offset < 40000; offset += 2000) {
@@ -498,57 +691,48 @@
     }
     const w = new Map();
     rows.forEach((r) => { if (r.vel_km_h == null) return; const k = String(r.tid); if (!w.has(k)) w.set(k, Array(14).fill(null)); w.get(k)[r.hora - 6] = r.vel_km_h; });
-    if (w.size) { live.waze = w; redraw(); }
+    if (w.size) { live.waze = w; if (state.step === 5 || state.step === 6) show(state.step, true); }
   })().catch(() => {});
-  requestAnimationFrame(frame);
 
-  // ---- the test, as bars
+  // ---------- the test, as bars
   const p2 = res.phase2.days, top = d3.max(p2, (d) => Math.max(d.naive, d.model));
-  const nice = (day) => new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   p2.forEach((d) => {
     const ok = d.ratio <= 0.8, row = el('div', 'case ' + (ok ? 'pass' : 'fail'));
-    row.append(el('div', '', '<h3>' + d.what + '</h3><span class="mono">' + nice(d.day) + ' · ' + (d.deciding ? 'counts' : 'seen before') + '</span>'),
-      el('div', 'track', '<div class="p"><i data-w="' + d.naive / top * 100 + '"></i><span class="mono">' + f2(d.naive) + ' average</span></div><div class="m"><i data-w="' + d.model / top * 100 + '"></i><span class="mono">' + f2(d.model) + ' model</span></div>'),
-      el('div', 'res', (ok ? 'Pass' : 'Fail') + '<small>' + Math.abs(Math.round((1 - d.ratio) * 100)) + '% ' + (d.ratio <= 1 ? 'less' : 'more') + ' error</small>'));
+    row.append(el('div', '', '<h3>' + t(d.what) + '</h3><span class="mono">' + nice(d.day) + ' · ' + (d.deciding ? t('counts') : t('seen')) + '</span>'),
+      el('div', 'track', '<div class="p"><i data-w="' + d.naive / top * 100 + '"></i><span class="mono">' + f2(d.naive) + ' ' + t('avg') + '</span></div><div class="m"><i data-w="' + d.model / top * 100 + '"></i><span class="mono">' + f2(d.model) + ' ' + t('model') + '</span></div>'),
+      el('div', 'res', (ok ? t('pass') : t('fail')) + '<small>' + Math.abs(Math.round((1 - d.ratio) * 100)) + '% ' + (d.ratio <= 1 ? t('less') : t('more')) + '</small>'));
     $('bars').appendChild(row);
   });
-  const grow = () => document.querySelectorAll('.track i').forEach((b) => { b.style.width = 'calc(' + b.dataset.w + '% - 130px)'; });
+  const grow = () => document.querySelectorAll('.track i').forEach((b) => { b.style.width = 'calc(' + b.dataset.w + '% - 140px)'; });
   new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { grow(); ob.disconnect(); } }, { threshold: 0.15 }).observe($('bars'));
   const deciding = p2.filter((d) => d.deciding), carfreeOnMetro = res.scenario.check.filter((q) => q.what === 'Car-free day');
-  $('n-verdict').textContent = deciding.filter((d) => d.ratio <= 0.8).length + ' of the ' + deciding.length + ' days that count pass, so by the marks set in advance the city-wide model passes. Both are large, city-wide drops in traffic. Over all four days it is ' + p2.filter((d) => d.ratio <= 0.8).length + ' of ' + p2.length + ': good on big drops, shaky on modest ones.';
-  $('n-metrocheck').textContent = 'Car-free days passed there: ' + carfreeOnMetro.filter((q) => q.ratio <= 0.8).length + ' of ' + carfreeOnMetro.length + '. The model passes on those roads only for the stay-at-home drill, a far bigger change than any metro level. That is why this is a what-if and not a forecast.';
+  $('n-verdict').textContent = t('tv1p', { a: deciding.filter((d) => d.ratio <= 0.8).length, b: deciding.length, c: p2.filter((d) => d.ratio <= 0.8).length, d: p2.length });
+  $('n-metrocheck').textContent = t('tv2p', { a: carfreeOnMetro.filter((q) => q.ratio <= 0.8).length, b: carfreeOnMetro.length });
 
-  // ---- tables
-  table('t-phase2', [['Day'], ['What happened'], ['Counts towards result'], ['Segments', 1], ['Average error, km/h', 1], ['Model error, km/h', 1], ['Ratio', 1], ['Result'], ['Typical speed: model', 1], ['measured', 1]],
-    p2.map((d) => [d.day, d.what, d.deciding ? 'Yes' : 'No, seen before', d.segments, f2(d.naive), f2(d.model), f2(d.ratio), verdict(d.ratio), f1(d.median_pred), f1(d.median_obs)]));
+  // ---------- tables
+  table('t-phase2', [[t('h_day')], [t('h_what')], [t('h_counts')], [t('h_segs'), 1], [t('h_avg'), 1], [t('h_model'), 1], [t('h_ratio'), 1], [t('h_res')], [t('h_tm'), 1], [t('h_meas'), 1]],
+    p2.map((d) => [d.day, t(d.what), d.deciding ? t('yes') : t('no_seen'), d.segments, f2(d.naive), f2(d.model), f2(d.ratio), verdict(d.ratio), f1(d.median_pred), f1(d.median_obs)]));
   const c = res.cl134;
-  table('t-cl134', [['Day'], ['What happened'], ['Average error, km/h', 1], ['Model error, km/h', 1], ['Ratio', 1], ['Result']],
-    c.unusual.map((d) => [d.day, d.what, f2(d.naive), f2(d.model), f2(d.ratio), verdict(d.ratio)]));
-  $('n-cl134').textContent = 'An earlier, more compressed version of the model on twelve segments. On 134 normal weekdays it scored ' + f2(c.retest.model) + ' km/h against ' + f2(c.retest.naive) + ' for the average (ratio ' + c.retest.ratio + ', where a pass is 1.10): marginal. On the first corridor studied, Av. Caracas, a fitted model scored ' + f2(res.phase1.model_mae) + ' km/h against ' + f2(res.phase1.naive_mae) + ' on normal days.';
+  table('t-cl134', [[t('h_day')], [t('h_what')], [t('h_avg'), 1], [t('h_model'), 1], [t('h_ratio'), 1], [t('h_res')]],
+    c.unusual.map((d) => [d.day, t(d.what), f2(d.naive), f2(d.model), f2(d.ratio), verdict(d.ratio)]));
+  $('n-cl134').textContent = t('tcl', { a: f2(c.retest.model), b: f2(c.retest.naive), r: loc.format('.3f')(c.retest.ratio), c: f2(res.phase1.model_mae), d: f2(res.phase1.naive_mae) });
   const s = res.scenario;
-  table('t-check', [['Day'], ['What happened'], ['Segments', 1], ['Normal, km/h', 1], ['Measured, km/h', 1], ['Model, km/h', 1], ['Ratio', 1], ['Result']],
-    s.check.map((d) => [d.day, d.what, d.segments, f1(d.profile), f1(d.measured), f1(d.model), f2(d.ratio), verdict(d.ratio)]));
-  $('n-check').textContent = 'The sensor stretches counted as metro roads were picked by road name. The purple line on the maps is the alignment the city publishes.';
-  table('t-scenario', [['Hours'], ['Measured base', 1]].concat(s.levels.map((l) => [l.share_pct + '% fewer trips', 1])),
-    s.periods.map((p) => [p.hours, f1(p.base)].concat(s.levels.map((l) => f1(p[l.key]) + ' (' + sg(p[l.key] - p.base) + ')'))));
+  table('t-check', [[t('h_day')], [t('h_what')], [t('h_segs'), 1], [t('h_norm'), 1], [t('h_measured'), 1], [t('h_mod'), 1], [t('h_ratio'), 1], [t('h_res')]],
+    s.check.map((d) => [d.day, t(d.what), d.segments, f1(d.profile), f1(d.measured), f1(d.model), f2(d.ratio), verdict(d.ratio)]));
+  table('t-scenario', [[t('h_hours')], [t('h_base'), 1]].concat(s.levels.map((l) => [t('h_fewer', { p: l.share_pct }), 1])),
+    s.periods.map((p) => [t(p.hours), f1(p.base)].concat(s.levels.map((l) => f1(p[l.key]) + ' (' + sg(p[l.key] - p.base) + ')'))));
 
-  // ---- timeline
-  $('frozen').textContent = nice(s.frozen);
+  // ---------- timeline and data size
+  $('c-a').innerHTML = t('ca', { d: nice(s.frozen) });
   const measured = new Set([2019, 2020, 2021, 2022]);
-  d3.range(2019, 2029).forEach((y) => $('tl').appendChild(el('div', y === 2028 ? 'open' : measured.has(y) ? 'has' : 'none',
-    '<b>' + y + '</b><span class="mono">' + (y === 2028 ? 'Line 1 planned, March · what-if: ' + sg(allDay.low - allDay.base) + ' to ' + sg(allDay.high - allDay.base) + ' km/h' : y === 2022 ? 'Sensor speeds, to Nov' : measured.has(y) ? 'Sensor speeds' : y === 2025 && wz ? 'One month, via Waze' : y === 2027 ? 'Nothing published · what-if frozen' : 'Nothing published') + '</span>')));
-  if (wz) $('tl').children[6].className = 'one';
-
-  // ---- how big the data is
-  const z = res.size, big = d3.format(',');
-  [[d3.format('.1f')(z.city_readings / 1e6) + ' M', '15-minute speed readings behind the city-wide maps, as ' + big(z.city_hourly_rows) + ' hourly means'],
-   [big(z.city_segments), 'stretches of road with sensor speeds, ' + segs.length + ' of them drawn on the map'],
-   [big(z.city_days), 'days downloaded city-wide, in ' + z.city_months + ' months between 2019 and 2022'],
-   [d3.format('.1f')(z.caracas_rows / 1e6) + ' M', 'more 15-minute readings on Av. Caracas, ' + z.caracas_months + ' monthly files, and ' + big(z.cl134_rows) + ' on Calle 134'],
-   [big(z.waze_rows), 'hourly Waze speeds for September 2025, the only public speeds found after 2022'],
+  d3.range(2019, 2029).forEach((y) => $('tl').appendChild(el('div', y === 2028 ? 'open' : measured.has(y) ? 'has' : y === 2025 && wz ? 'one' : 'none',
+    '<b>' + y + '</b><span class="mono">' + (y === 2028 ? t('tl_open', { a: sg(allDay.low - allDay.base), b: sg(allDay.high - allDay.base) }) : y === 2022 ? t('tl_22') : measured.has(y) ? t('tl_has') : y === 2025 && wz ? t('tl_25') : y === 2027 ? t('tl_27') : t('tl_none')) + '</span>')));
+  const z = res.size;
+  [[f1(z.city_readings / 1e6) + ' M', t('fa1', { n: big(z.city_hourly_rows) })], [big(z.city_segments), t('fa2', { n: segs.length })], [big(z.city_days), t('fa3', { n: z.city_months })],
+   [f1(z.caracas_rows / 1e6) + ' M', t('fa4', { n: z.caracas_months, m: big(z.cl134_rows) })], [big(z.waze_rows), t('fa5')],
   ].forEach(([n, text]) => $('facts').appendChild(el('div', '', '<b>' + n + '</b><span class="mono">' + text + '</span>')));
-  $('built').textContent = 'Page data built ' + res.built + '.';
-})().catch((e) => { document.querySelector('main').appendChild(Object.assign(document.createElement('p'), { textContent: 'The page data failed to load: ' + e.message })); });
+  $('built').textContent = t('built', { d: res.built });
+})().catch((e) => { document.querySelector('main').appendChild(Object.assign(document.createElement('p'), { textContent: t('fail_load') + e.message })); });
 </script>
 </body>
 </html>
