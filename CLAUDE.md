@@ -78,6 +78,26 @@ direction and date range are chosen after the data audit (see task 1).
 5. **Verdict.** `docs/phase1-verdict.md`: what matched, what did not, what data
    is missing, and whether a full-city model looks feasible.
 
+## Phases 2 to 4 (added 2027-01-01 at the owner's request)
+
+Phase 1 closed with the verdict "partly". The owner asked for the remaining
+phases to be built now. The rules below still apply to all of them.
+
+2. **City-wide model.** The speed-response model on every sensor segment,
+   tested on unusual days not looked at before. Pass marks in
+   `docs/phase2-plan.md`, written before the test data is downloaded.
+3. **Metro scenario.** What the model says happens to speeds if Metro Line 1
+   takes a stated share of road trips off the corridors it serves. The share
+   should come from a public source; none was found on 2027-01-01, so a range
+   of stated assumptions is shown and labelled as such. This is a "what-if
+   scenario" unless Phase 2 passes and the demand shift itself is evidenced;
+   it is never called a forecast otherwise. Frozen and dated in
+   `docs/metro-scenario.md`.
+4. **Public site and scorecard.** A static site in `site/` that shows the
+   measured data, the test results and the scenario with its limits, and a
+   scoring script that can compare the frozen scenario with measured speeds
+   after the metro opens. The scorecard itself cannot exist before then.
+
 ## Rules
 
 - **No claim without data.** Nothing in this repo is called a "forecast" or

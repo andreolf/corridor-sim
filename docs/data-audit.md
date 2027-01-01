@@ -346,3 +346,21 @@ source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
 - Unusual days searched for and their sources are listed in the plan. The
   21 November 2019 strike cannot be used (broken November 2019 file); no
   car-free day was held in 2021.
+
+## Addendum 2027-01-01: city-wide data for phases 2 to 4
+
+- **City-wide hourly speeds** for March 2019, March 2020 and September 2022
+  were added to `src/ingest/bitcarrier_citywide_hourly.py` (server-side
+  hourly means, 06:00 to 20:00; same source and licence). Row counts and
+  URLs are in that folder's manifest.
+- **Segment shapes**: `src/ingest/bitcarrier_geometry.py` keeps one line per
+  segment ID, 703 in all. Two segments with speeds have no shape.
+- **Metro roads**: of the 48 sensor segments on the roads Line 1 follows,
+  only 33 have September 2022 speeds; Av. Villavicencio has none. Not filled.
+- **Metro alignment**: the OpenStreetMap download failed on this date, so
+  the metro roads were picked by road name and cross streets from the speed
+  data (`src/model/metro_scenario.py`).
+- **Metro demand**: no public figure was found for the share of car and
+  motorbike trips Line 1 removes from its roads. Conpes 3900 gives city-wide
+  totals; the 2017 socio-economic evaluation on metrodebogota.gov.co did not
+  load. Recorded as missing.

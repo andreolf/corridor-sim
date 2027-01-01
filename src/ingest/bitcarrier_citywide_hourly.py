@@ -28,10 +28,14 @@ from pathlib import Path
 ROOT = "https://services2.arcgis.com/NEwhEo9GGSHXcRXV/arcgis/rest/services"
 OUT = Path(__file__).resolve().parents[2] / "data" / "raw" / "bitcarrier_citywide_hourly"
 
-# service name -> (year, month). The months holding the two car-free days.
+# service name -> (year, month). February 2019 and 2020 hold car-free days;
+# the other three were added for Phase 2 (docs/phase2-plan.md).
 SERVICES = {
     "Velocidades_Bitcarrier_Febrero_2019": (2019, 2),
     "Velocidades_Bitcarrier_Febrero_2020": (2020, 2),
+    "Velocidades_Bitcarrier_Marzo_2019": (2019, 3),
+    "Velocidades_Bitcarrier_Marzo_2020": (2020, 3),
+    "Velocidades_Bitcarrier_Septiembre_2022": (2022, 9),
 }
 STATS = json.dumps([
     {"statisticType": "avg", "onStatisticField": "VEL_PROMEDIO", "outStatisticFieldName": "speed_mean"},

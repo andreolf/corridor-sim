@@ -310,6 +310,22 @@ error is at most 0.80 times the naive profile's.
 - All of this is one street, with demand figures taken from city statements
   and not from counts here. Still exploratory; nothing is calibrated.
 
+8. **Phases 2 to 4 (2027-01-01), built at the owner's request.** These go
+beyond Phase 1 and do not change its verdict.
+
+- *City-wide model* (`phase2-plan.md`, `phase2-results.md`): passes by its
+  pre-set marks on both clean days (ratios 0.62 and 0.73). The two February
+  car-free days, not counted because already seen, give 0.83 and 1.19. The
+  model has no tuned parameters and is the naive profile on normal days.
+- *Metro what-if* (`metro-scenario.md`): +0.1 to +0.5 km/h on the metro's
+  roads for 5% to 20% fewer car and motorbike trips. The share is an
+  assumption; no public figure was found. On those roads the model failed
+  all three car-free days (0.81, 0.91, 1.23), so it is a what-if scenario
+  and not a forecast.
+- *Site and scorecard* (`site/`, `src/model/scorecard.py`): the scoring
+  method is fixed; nothing can be scored before the metro opens and new
+  speed data is published.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the

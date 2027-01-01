@@ -1,0 +1,212 @@
+{
+ "built": "2027-01-01",
+ "phase1": {
+  "naive_mae": 3.15,
+  "model_mae": 3.38
+ },
+ "cl134": {
+  "retest": {
+   "naive": 2.8,
+   "model": 3.09,
+   "ratio": 1.102
+  },
+  "unusual": [
+   {
+    "day": "2019-02-07",
+    "what": "Car-free day",
+    "naive": 7.53,
+    "model": 4.58,
+    "ratio": 0.61
+   },
+   {
+    "day": "2020-02-06",
+    "what": "Car-free day",
+    "naive": 5.02,
+    "model": 5.02,
+    "ratio": 1.0
+   },
+   {
+    "day": "2020-03-20",
+    "what": "Stay-at-home drill",
+    "naive": 14.8,
+    "model": 8.32,
+    "ratio": 0.56
+   },
+   {
+    "day": "2022-09-22",
+    "what": "Car-free day",
+    "naive": 7.68,
+    "model": 5.17,
+    "ratio": 0.67
+   }
+  ]
+ },
+ "phase2": {
+  "days": [
+   {
+    "day": "2020-03-20",
+    "what": "Stay-at-home drill",
+    "deciding": true,
+    "segments": 646,
+    "naive": 10.51,
+    "model": 6.5,
+    "ratio": 0.62,
+    "median_pred": 27.0,
+    "median_obs": 32.4
+   },
+   {
+    "day": "2022-09-22",
+    "what": "Car-free day",
+    "deciding": true,
+    "segments": 638,
+    "naive": 5.24,
+    "model": 3.8,
+    "ratio": 0.73,
+    "median_pred": 22.1,
+    "median_obs": 23.1
+   },
+   {
+    "day": "2019-02-07",
+    "what": "Car-free day",
+    "deciding": false,
+    "segments": 639,
+    "naive": 4.76,
+    "model": 3.97,
+    "ratio": 0.83,
+    "median_pred": 24.5,
+    "median_obs": 23.6
+   },
+   {
+    "day": "2020-02-06",
+    "what": "Car-free day",
+    "deciding": false,
+    "segments": 654,
+    "naive": 3.65,
+    "model": 4.35,
+    "ratio": 1.19,
+    "median_pred": 23.6,
+    "median_obs": 20.9
+   }
+  ],
+  "corridors": [
+   {
+    "day": "2019-02-07",
+    "corridors": 45,
+    "better": 33,
+    "pass": 26
+   },
+   {
+    "day": "2020-02-06",
+    "corridors": 48,
+    "better": 10,
+    "pass": 1
+   },
+   {
+    "day": "2020-03-20",
+    "corridors": 46,
+    "better": 45,
+    "pass": 41
+   },
+   {
+    "day": "2022-09-22",
+    "corridors": 44,
+    "better": 41,
+    "pass": 33
+   }
+  ]
+ },
+ "scenario": {
+  "frozen": "2027-01-01",
+  "segments_total": 48,
+  "segments_with_data": 33,
+  "levels": [
+   {
+    "key": "low",
+    "share_pct": 5,
+    "multiplier": 0.987
+   },
+   {
+    "key": "central",
+    "share_pct": 10,
+    "multiplier": 0.974
+   },
+   {
+    "key": "high",
+    "share_pct": 20,
+    "multiplier": 0.948
+   }
+  ],
+  "periods": [
+   {
+    "hours": "Morning peak, 06:00-09:00",
+    "base": 18.45,
+    "low": 18.55,
+    "central": 18.65,
+    "high": 18.84
+   },
+   {
+    "hours": "Midday, 11:00-14:00",
+    "base": 17.93,
+    "low": 18.04,
+    "central": 18.16,
+    "high": 18.39
+   },
+   {
+    "hours": "Evening peak, 16:00-19:00",
+    "base": 15.9,
+    "low": 16.08,
+    "central": 16.26,
+    "high": 16.6
+   },
+   {
+    "hours": "All day, 06:00-20:00",
+    "base": 17.59,
+    "low": 17.71,
+    "central": 17.84,
+    "high": 18.08
+   }
+  ],
+  "check": [
+   {
+    "day": "2020-03-20",
+    "what": "Stay-at-home drill",
+    "multiplier": 0.15,
+    "segments": 44,
+    "profile": 20.6,
+    "measured": 29.7,
+    "model": 25.1,
+    "ratio": 0.65
+   },
+   {
+    "day": "2022-09-22",
+    "what": "Car-free day",
+    "multiplier": 0.74,
+    "segments": 33,
+    "profile": 17.6,
+    "measured": 19.2,
+    "model": 19.7,
+    "ratio": 0.81
+   },
+   {
+    "day": "2019-02-07",
+    "what": "Car-free day",
+    "multiplier": 0.74,
+    "segments": 44,
+    "profile": 20.9,
+    "measured": 23.1,
+    "model": 23.7,
+    "ratio": 0.91
+   },
+   {
+    "day": "2020-02-06",
+    "what": "Car-free day",
+    "multiplier": 0.74,
+    "segments": 44,
+    "profile": 19.9,
+    "measured": 20.5,
+    "model": 22.4,
+    "ratio": 1.23
+   }
+  ]
+ }
+}

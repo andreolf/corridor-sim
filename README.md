@@ -23,8 +23,10 @@ smaller question on one corridor:
 > speeds using only public data, and respond correctly to a day that is not
 > normal?
 
-The answer was "partly". Until a model passes that kind of test on held-out
-days, nothing here says anything about the metro.
+The answer was "partly". Phases 2 to 4 were then built on 2027-01-01: a
+city-wide model, a metro what-if scenario, and a public page with the method
+for scoring it later. **The metro result is a what-if scenario, not a
+forecast**, for the reasons given below.
 
 ## What was found
 
@@ -59,6 +61,26 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
   day of the March 2020 stay-at-home drill). It gets the direction right but
   speeds up too little, leaving errors of 5 to 8 km/h. See
   [docs/cl134-unusual-days-results.md](docs/cl134-unusual-days-results.md).
+- **Phase 2, city-wide model.** A speed-response model on about 640 sensor
+  segments, with no tuned parameters, beat the plain profile by the required
+  margin on both clean test days: the March 2020 stay-at-home drill (ratio
+  0.62) and the September 2022 car-free day (0.73). That is a pass by the
+  marks set in advance. The two February car-free days, which had been looked
+  at before and so did not count, give 0.83 and 1.19: the model is useful
+  for large drops in traffic and unreliable for modest ones. On normal days
+  it is the plain profile. See [docs/phase2-results.md](docs/phase2-results.md).
+- **Phase 3, metro what-if.** No public figure was found for the share of
+  car trips Metro Line 1 removes from its roads, so 5%, 10% and 20% are shown
+  as assumptions. The model gives +0.1 to +0.5 km/h over the day on a base
+  of 17.6 km/h. On those same roads the model did not pass on any of the
+  three car-free days, so this is not a forecast. See
+  [docs/metro-scenario.md](docs/metro-scenario.md); the frozen numbers are in
+  [scenario/](scenario/).
+- **Phase 4, public page and scorecard.** [site/index.html](site/index.html)
+  is a static page with the measured city map, the test results and the
+  scenario. `src/model/scorecard.py` holds the scoring method; it cannot be
+  run until the metro is open and speeds for those months are published.
+  Public speed data currently ends in November 2022.
 - **What is missing.** Vehicle counts for the same dates as the speeds, and
   signal timings. Neither was found in public sources. See
   [docs/data-audit.md](docs/data-audit.md).
