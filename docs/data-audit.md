@@ -398,3 +398,12 @@ source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
   city-wide hourly rows over 205 days in 7 months, standing for 7,082,663
   fifteen-minute readings; 4,111,152 fifteen-minute rows in the 46 monthly
   files in `data/raw/bitcarrier/`; 482,619 on Calle 134.
+- **Metro alignment and stations exist on the city's server.** Services
+  `PLMB` (one line, "Línea metro 1 Kennedy - Centro", from Decree 555 of
+  2021) and `Estaciones_Metro` (16 station outlines) were found on the same
+  ArcGIS folder. Neither states a licence. The public page reads them, and
+  the September 2025 Waze speeds, live from that server in the reader's
+  browser and does not copy them; if the server does not answer, the page
+  shows the sensor data without them. The sensor stretches counted as metro
+  roads are still the ones picked by road name and have not yet been
+  checked against this alignment.
