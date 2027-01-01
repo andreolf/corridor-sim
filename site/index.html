@@ -19,9 +19,14 @@
   .mono { font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
   .bar { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; gap: 16px; justify-content: space-between; align-items: center; padding: 7px 20px; background: var(--yellow); color: #111; }
   .bar b { font: 800 15px/1 var(--sans); font-stretch: 70%; letter-spacing: .06em; text-transform: uppercase; }
-  .bar span { font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-align: right; }
+  .bar b { white-space: nowrap; }
   .bar i { font-style: normal; opacity: .6; }
   .bar div { display: flex; align-items: center; gap: 14px; }
+  .bar nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .bar nav a { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #111; text-decoration: none; padding: 7px 10px; white-space: nowrap; }
+  .bar nav a:hover, .bar nav a:focus-visible { background: #111; color: var(--yellow); outline: 0; }
+  .bar a.tag { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #111; border: 1px dashed #111; padding: 5px 8px; text-decoration: none; white-space: nowrap; }
+  [id] { scroll-margin-top: 40px; }
   .bar button { color: #111; border-color: #111; padding: 4px 9px; font-size: 11px; }
   .bar button[aria-pressed=true] { background: #111; color: var(--yellow); border-color: #111; }
 
@@ -73,6 +78,13 @@
   .key i { width: 12px; height: 12px; display: inline-block; }
   .key i.ml { width: 22px; height: 4px; background: var(--metro); box-shadow: 0 0 0 1px #fff; }
   .src { color: var(--dim); flex-basis: 100%; }
+  .years { flex-basis: 100%; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; }
+  .years button { display: grid; gap: 3px; justify-items: center; padding: 7px 2px 6px; border: 0; background: var(--tar); color: var(--ink); font-size: 13px; letter-spacing: .02em; box-shadow: inset 0 3px 0 var(--yellow); }
+  .years button small { font-size: 9px; letter-spacing: .04em; color: var(--dim); white-space: nowrap; }
+  .years button.none { box-shadow: none; color: var(--dim); background: repeating-linear-gradient(135deg, #1b1b19 0 8px, #141412 8px 16px); }
+  .years button.open { box-shadow: inset 0 3px 0 var(--metro); }
+  .years button[aria-pressed=true] { background: var(--yellow); color: #111; } .years button[aria-pressed=true] small { color: #111; }
+  .years button.none[aria-pressed=true] { background: #6b675d; } .years button.open[aria-pressed=true] { background: var(--metro); }
   .maplibregl-popup-content { background: #0e0e0d; color: var(--ink); border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; font: 500 12px/1.5 var(--mono); letter-spacing: .04em; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); }
   .maplibregl-popup-content b { display: block; font: 800 17px/1.1 var(--sans); font-stretch: 70%; text-transform: uppercase; margin-bottom: 4px; }
   .maplibregl-popup-content i { font-style: normal; color: var(--dim); }
@@ -127,18 +139,18 @@
     .steps { grid-row: 2; }
     .step { min-height: 60vh; justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; opacity: 1; }
     .step:first-child { padding-top: 24px; }
-    .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src, .hint, #goto { display: none; } .key { font-size: 10px; gap: 2px 10px; }
+    .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src, .hint, #goto { display: none; } .years button { font-size: 10px; padding: 6px 0 5px; } .years button small { display: none; } .key { font-size: 10px; gap: 2px 10px; }
     .ov button { padding: 5px 9px; font-size: 10px; } .ov button b { font-size: 16px; } .ov button[aria-pressed=true] b { font-size: 22px; }
     .sec .head { grid-template-columns: minmax(0, 1fr); }
     .case { grid-template-columns: minmax(0, 1fr) 110px; } .case .track { grid-column: 1 / -1; grid-row: 2; }
     .tl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .bar span { display: none; }
+    .bar a.tag { display: none; } .bar { padding: 5px 10px; gap: 6px; } .bar b i, .bar b u { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .track i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="bar"><b>Shockwave Lab <i>/</i> Ep. 01 Bogotá</b><div><span data-t="bar"></span><button id="lang-en" aria-pressed="false">EN</button><button id="lang-es" aria-pressed="false" style="margin-left:-15px">ES</button></div></div>
+<div class="bar"><b>Shockwave Lab <i>/</i> <u style="text-decoration:none">Ep. 01 Bogotá</u></b><nav aria-label="Sections"><a href="#story" data-t="nav_map"></a><a href="#whatif" data-t="nav_metro"></a><a href="#test" data-t="nav_test"></a><a href="#method" data-t="nav_method"></a><a href="#limits" data-t="nav_limits"></a><a href="#scorecard" data-t="nav_score"></a></nav><div><a class="tag" href="#limits" data-t="bar"></a><button id="lang-en" aria-pressed="false">EN</button><button id="lang-es" aria-pressed="false" style="margin-left:-15px">ES</button></div></div>
 
 <main>
 <div class="story" id="story">
@@ -155,6 +167,8 @@
       <input type="range" id="scrub" min="6" max="19.98" step="0.02" value="6">
       <select id="goto"></select>
       <button id="bars3d" aria-pressed="true" data-t="bars3d"></button>
+      <button id="flat" aria-pressed="false" data-t="flatmap"></button>
+      <div class="years mono" id="years" role="group"></div>
       <span class="key mono"><span><i style="background:#ff2b2b"></i><span data-t="k1"></span></span><span><i style="background:#ff9a1a"></i><span data-t="k2"></span></span><span><i style="background:#ffe45c"></i><span data-t="k3"></span></span><span><i style="background:#35d6e0"></i><span data-t="k4"></span></span><span><i class="ml"></i><span data-t="k5"></span></span></span>
       <span class="src mono" id="src"></span>
     </div>
@@ -212,7 +226,7 @@
       <div class="num down" id="n-metro-v">–</div>
       <p id="n-metro-note"></p>
     </section>
-    <section class="step" data-step="7">
+    <section class="step" data-step="7" id="whatif">
       <p class="kicker mono" data-t="s7k"></p>
       <h2 data-t="s7h"></h2>
       <div class="pick" id="pick" role="group"></div>
@@ -299,11 +313,14 @@
 // ---------- words, in English and Spanish
 const T = {
 en: {
-  bar: 'Exploratory <i>· a what-if scenario, not a forecast</i>', hint: 'Drag to move · Ctrl + scroll to zoom · right-drag to tilt', bars3d: '3D bars', play: 'Play', pause: 'Pause', goto: 'Fly to a road…', whole: 'Whole city',
+  bar: 'Exploratory · not a forecast', nav_map: 'Map', nav_metro: 'Before / after metro', nav_test: 'The test', nav_method: 'Method & data', nav_limits: 'Limits', nav_score: 'Scorecard', flatmap: 'Flat map',
+  y_meas: 'measured', y_none: 'no data', y_waze: 'one month', y_what: 'after metro', o_none: '{y} · no public speeds', o_before: 'Before the metro · Line 1 roads, measured Sept 2022', o_after: 'After the metro · what-if, {p}% fewer car trips',
+  src_none: 'The city has published no speeds for {y}, so nothing is drawn or filled in · the latest measurement is September 2025', src28: '"After the metro" is model output on the Line 1 roads only · a what-if scenario, not a forecast · the rest of the city stays as measured in Sept 2022 · the white train is an illustration',
+ hint: 'Drag to move · Ctrl + scroll to zoom · right-drag to tilt', bars3d: '3D bars', play: 'Play', pause: 'Pause', goto: 'Fly to a road…', whole: 'Whole city',
   k1: 'Jammed, under 15 km/h', k2: 'Slow, 15–22', k3: 'Moving, 22–30', k4: 'Flowing, over 30', k5: 'Metro Line 1, planned',
   s0k: 'Episode 1 · Bogotá · Metro Line 1, planned for March 2028', s0h: 'Will the metro fix the <em>trancón</em>?',
   s0a: 'An open model of Bogotá\'s roads, built only from the city\'s own sensors. Its numbers are frozen and dated now, and will be scored in public once the trains run.',
-  s0b: 'Today\'s honest answer: nobody can tell from public data. The model says "a little", and on the metro\'s own roads it has not yet passed its test.', s0c: 'Scroll ↓ the map follows · zoom in to any street',
+  s0b: 'Today\'s honest answer: nobody can tell from public data. The model says "a little", and on the metro\'s own roads it has not yet passed its test.', s0c: 'Scroll ↓ the map follows · pick a year under the map · zoom in to any street',
   s1k: '01 · A normal weekday', s1h: 'Every car moves at a speed the city measured.',
   s1a: '{n} stretches of main road carry Wi-Fi and Bluetooth sensors. This is a typical weekday in February 2019, from 06:00 to 20:00, sped up.',
   s1b: 'Red is jammed, under 15 km/h. Orange is slow, yellow is moving, blue is flowing. The taller the bar, the slower the road. The dots show speed, not how many vehicles there are. The purple line is where Metro Line 1 is being built.',
@@ -350,11 +367,14 @@ en: {
   built: 'Page data built {d}.', fail_load: 'The page data failed to load: ',
 },
 es: {
-  bar: 'Exploratorio <i>· un escenario hipotético, no un pronóstico</i>', hint: 'Arrastre para mover · Ctrl + rueda para acercar · clic derecho para inclinar', bars3d: 'Barras 3D', play: 'Reproducir', pause: 'Pausar', goto: 'Volar a una vía…', whole: 'Toda la ciudad',
+  bar: 'Exploratorio · no es un pronóstico', nav_map: 'Mapa', nav_metro: 'Antes / después del metro', nav_test: 'La prueba', nav_method: 'Método y datos', nav_limits: 'Límites', nav_score: 'Calificación', flatmap: 'Mapa plano',
+  y_meas: 'medido', y_none: 'sin datos', y_waze: 'un mes', y_what: 'con metro', o_none: '{y} · sin velocidades públicas', o_before: 'Antes del metro · vías de la Línea 1, medido sept. 2022', o_after: 'Después del metro · escenario, {p}% menos viajes en carro',
+  src_none: 'La ciudad no ha publicado velocidades de {y}, así que no se dibuja ni se rellena nada · la medición más reciente es de septiembre de 2025', src28: '"Después del metro" es resultado del modelo solo en las vías de la Línea 1 · un escenario hipotético, no un pronóstico · el resto de la ciudad queda como se midió en sept. de 2022 · el tren blanco es una ilustración',
+ hint: 'Arrastre para mover · Ctrl + rueda para acercar · clic derecho para inclinar', bars3d: 'Barras 3D', play: 'Reproducir', pause: 'Pausar', goto: 'Volar a una vía…', whole: 'Toda la ciudad',
   k1: 'Trancado, menos de 15 km/h', k2: 'Lento, 15–22', k3: 'En movimiento, 22–30', k4: 'Fluido, más de 30', k5: 'Línea 1 del metro, prevista',
   s0k: 'Episodio 1 · Bogotá · Línea 1 del metro, prevista para marzo de 2028', s0h: '¿El metro acabará con el <em>trancón</em>?',
   s0a: 'Un modelo abierto de las vías de Bogotá, hecho solo con los sensores de la propia ciudad. Sus cifras quedan congeladas y fechadas hoy, y se calificarán en público cuando rueden los trenes.',
-  s0b: 'La respuesta honesta hoy: con datos públicos nadie puede saberlo. El modelo dice "un poco", y en las vías del propio metro todavía no ha pasado su prueba.', s0c: 'Baje ↓ el mapa lo sigue · acérquese a cualquier calle',
+  s0b: 'La respuesta honesta hoy: con datos públicos nadie puede saberlo. El modelo dice "un poco", y en las vías del propio metro todavía no ha pasado su prueba.', s0c: 'Baje ↓ el mapa lo sigue · elija un año bajo el mapa · acérquese a cualquier calle',
   s1k: '01 · Un día hábil normal', s1h: 'Cada carro va a una velocidad que la ciudad midió.',
   s1a: '{n} tramos de vías principales tienen sensores Wi-Fi y Bluetooth. Este es un día hábil típico de febrero de 2019, de 06:00 a 20:00, acelerado.',
   s1b: 'Rojo es trancado, menos de 15 km/h. Naranja es lento, amarillo en movimiento, azul fluido. Cuanto más alta la barra, más lenta la vía. Los puntos muestran velocidad, no cuántos vehículos hay. La línea morada es por donde se construye la Línea 1 del metro.',
@@ -438,12 +458,16 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
   });
   const live = { line: null, stations: null, waze: null };  // layers read from the city's server after the page opens
   const KX = Math.cos(4.65 * Math.PI / 180) * 111320, KY = 110574;  // metres per degree at Bogotá
+  // "CL26" and "KR7" are how the city's file names roads; people say Calle 26 and Carrera 7.
+  const SPECIAL = { AUTONORTE: 'Autopista Norte', 'AV.P.MAYO': 'Av. Primero de Mayo', 'AV.AMERICAS': 'Av. Américas', NQS: 'NQS' };
+  const cap = (x) => x.toLowerCase().replace(/(^|[\s.])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase());
+  const pretty = (road) => SPECIAL[road] || road.replace(/^AV\.?/, 'Av. ').replace(/^CL(?=\d)/, 'Calle ').replace(/^KR(?=\d)/, 'Carrera ').replace(/^DIAG(?=\d)/, 'Diagonal ').replace(/^TV(?=\d)/, 'Transversal ').replace(/(\d)SUR$/, '$1 Sur').replace(/[A-ZÁÉÍÓÚÑ]{3,}/g, cap).replace(/\s+/g, ' ').trim();
   const segs = segRows.map((r, i) => {
     const paths = r.path.split('|').map((p) => p.split(' ').map((q) => q.split(',').map(Number)));
     const pts = paths.flat(), cum = [0];
     for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + Math.hypot((pts[j][0] - pts[j - 1][0]) * KX, (pts[j][1] - pts[j - 1][1]) * KY));
     const total = cum[cum.length - 1] || 1, n = Math.max(1, Math.round(total / 40));
-    return { i, tid: r.tid, road: r.road, towards: r.towards, paths, pts, cum, total, len: +r.length_m || total,
+    return { i, tid: r.tid, road: r.road, name: pretty(r.road), towards: r.towards, paths, pts, cum, total, len: +r.length_m || total,
       box: [d3.min(pts, (q) => q[0]), d3.min(pts, (q) => q[1]), d3.max(pts, (q) => q[0]), d3.max(pts, (q) => q[1])],
       dots: Array.from({ length: n }, (_, k) => (k + Math.random()) / n) };
   });
@@ -504,8 +528,8 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       { id: 'road-mid', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: roads(['tertiary', 'secondary']), paint: { 'line-color': '#22211d', 'line-width': width(0.4, 2.4, 18) } },
       { id: 'road-major', type: 'line', source: 'omt', 'source-layer': 'transportation', filter: roads(['primary', 'trunk', 'motorway']), layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2c2b26', 'line-width': width(0.8, 4, 26) } },
       { id: 'buildings', type: 'fill-extrusion', source: 'omt', 'source-layer': 'building', minzoom: 13, paint: { 'fill-extrusion-color': '#1f1e1b', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.9 } },
-      { id: 'road-label', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 12.5, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 10, 17, 14] }, paint: { 'text-color': '#a19d91', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.6 } },
-      { id: 'place-label', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 10.5, filter: roads(['suburb', 'neighbourhood', 'quarter']), layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12 }, paint: { 'text-color': '#6b675d', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.4 } },
+      { id: 'road-label', type: 'symbol', source: 'omt', 'source-layer': 'transportation_name', minzoom: 12, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 17, 14] }, paint: { 'text-color': '#b5b1a4', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.6 } },
+      { id: 'place-label', type: 'symbol', source: 'omt', 'source-layer': 'place', filter: ['any', roads(['city', 'town', 'suburb']), ['all', ['>=', ['zoom'], 12.5], roads(['neighbourhood', 'quarter', 'village'])]], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10, 11, 14, 14], 'text-transform': 'uppercase', 'text-letter-spacing': 0.1, 'text-max-width': 7 }, paint: { 'text-color': '#c9c4b5', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.4 } },
     ] };
   const phone = () => innerWidth <= 860;
   const CAMS = { city: { center: [-74.1, 4.655], zoom: 11.25, pitch: 54, bearing: -14 }, city2: { center: [-74.1, 4.655], zoom: 11.25, pitch: 54, bearing: 18 }, flat: { center: [-74.1, 4.655], zoom: 11.3, pitch: 36, bearing: 0 },
@@ -520,11 +544,11 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
     return { type: 'Feature', id: g.i, properties: {}, geometry: { type: 'Polygon', coordinates: [[...a, ...b, a[0]]] } };
   };
   const fc = (features) => ({ type: 'FeatureCollection', features });
-  const state = { step: -1, opt: 0, clock: 6, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, level: 'central', bars: true, picked: false, lastSwap: 0, ready: false };
+  const state = { step: -1, opt: 0, clock: 6, playing: !matchMedia('(prefers-reduced-motion: reduce)').matches, level: 'central', bars: true, picked: false, lastSwap: 0, ready: false, year: null, custom: null, flat: false };
   map.once('style.load', () => {
     map.addSource('wide', { type: 'geojson', data: fc(segs.map((g) => strip(g, 15, 95))) });
     map.addSource('thin', { type: 'geojson', data: fc(segs.map((g) => strip(g, 3, 15))) });
-    map.addSource('lines', { type: 'geojson', data: fc(segs.map((g) => ({ type: 'Feature', id: g.i, properties: {}, geometry: { type: 'MultiLineString', coordinates: g.paths } }))) });
+    map.addSource('lines', { type: 'geojson', data: fc(segs.map((g) => ({ type: 'Feature', id: g.i, properties: { name: g.name }, geometry: { type: 'MultiLineString', coordinates: g.paths } }))) });
     const col = ['coalesce', ['feature-state', 'c'], '#2d2c28'], h = (k) => ['*', k, ['coalesce', ['feature-state', 'h'], 0]];
     map.addLayer({ id: 'seg-line', type: 'line', source: 'lines', layout: { 'line-cap': 'round' }, paint: { 'line-color': col, 'line-opacity': 0.55, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 1.2, 14, 3, 18, 16] } }, 'buildings');
     map.addLayer({ id: 'seg-hit', type: 'line', source: 'lines', paint: { 'line-opacity': 0, 'line-width': 16 } });
@@ -536,6 +560,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
     map.addLayer({ id: 'metro-line', type: 'line', source: 'metro', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#d58bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 8] } });
     map.addLayer({ id: 'stations', type: 'circle', source: 'stations', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 15, 8], 'circle-color': '#fff', 'circle-stroke-color': '#d58bff', 'circle-stroke-width': 2 } });
     map.addLayer({ id: 'station-names', type: 'symbol', source: 'stations', minzoom: 11.6, layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#e9c8ff', 'text-halo-color': '#0e0e0d', 'text-halo-width': 1.6 } });
+    map.addLayer({ id: 'seg-name', type: 'symbol', source: 'lines', minzoom: 10.6, layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 10.8, 10, 15, 14], 'text-offset': [0, -1] }, paint: { 'text-color': '#fff', 'text-halo-color': '#0e0e0d', 'text-halo-width': 2 } });
     state.ready = true; drawMetro(); show(Math.max(0, state.step), true);
   });
   const drawMetro = () => {
@@ -556,18 +581,20 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
     { cam: 'metro', src: 'src6', opts: () => (live.waze ? [[t('o_m22'), only(onMetro, series.sept())], [t('o_m25'), only(onMetro, series.waze())]] : [[t('o_m22'), series.metro('base')]]) },
     { cam: 'caracas', src: 'src7', train: true, opts: () => [[t('o_m22'), series.metro('base')], [t('o_what', { p: lv().share_pct }), series.metro(state.level)]] },
   ];
+  let scene = scenes[0];
   let opts = [];   // the current step's choices: { label, arr per segment, hourly mean }
   const setOpt = (k) => { state.opt = k; [...$('ov').children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); paint(true); };
   const show = (i, force) => {
     if (i === state.step && !force) return;
     const moved = i !== state.step; state.step = i;
-    const sc = scenes[i];
-    opts = sc.opts().map(([label, fn]) => { const arr = segs.map(fn); return { label, arr, mean: d3.range(14).map((hh) => d3.mean(arr, (a) => (a ? a[hh] : null))) }; });
+    if (moved) { state.custom = null; state.year = null; markYear(); }
+    const sc = state.custom || scenes[i]; scene = sc;
+    opts = sc.opts().map(([label, fn]) => { const arr = segs.map(fn); return { label, arr, mean: d3.range(14).map((hh) => d3.mean(segs, (g) => (sc.keep && !sc.keep(g)) || !arr[g.i] ? null : arr[g.i][hh])) }; });
     if (moved) { state.opt = 0; state.picked = false; state.lastSwap = performance.now(); } else state.opt = Math.min(state.opt, opts.length - 1);
     $('ov').replaceChildren(...opts.map((o, k) => { const b = el('button', 'mono', '<span>' + o.label + '</span><b></b>'); b.setAttribute('aria-pressed', String(k === state.opt)); b.onclick = () => { state.picked = true; setOpt(k); }; return b; }));
-    $('src').textContent = t(sc.src);
+    $('src').textContent = sc.srcText || t(sc.src);
     document.querySelectorAll('.step').forEach((s) => s.classList.toggle('on', +s.dataset.step === i));
-    if (moved && state.ready) { const c = CAMS[sc.cam], to = { ...c, zoom: c.zoom - (phone() ? 0.9 : 0) }; matchMedia('(prefers-reduced-motion: reduce)').matches ? map.jumpTo(to) : map.flyTo({ ...to, duration: 2600, essential: true }); }
+    if (moved && state.ready) { const c = CAMS[sc.cam], to = { ...c, zoom: c.zoom - (phone() ? 0.9 : 0), ...(state.flat ? { pitch: 0, bearing: 0 } : {}) }; matchMedia('(prefers-reduced-motion: reduce)').matches ? map.jumpTo(to) : map.flyTo({ ...to, duration: 2600, essential: true }); }
     paint(true);
   };
   // Colour and bar height for every stretch at the current time.
@@ -611,7 +638,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
         } else { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); }
       }
     }
-    if (scenes[state.step].train && state.opt === 1 && trainLine) {  // one train running end to end, for illustration only
+    if (scene.train && state.opt === 1 && trainLine) {  // one train running end to end, for illustration only
       trainS = (trainS + dt / 16) % 2; const u = trainS <= 1 ? trainS : 2 - trainS, p = map.project(along(trainLine, u));
       ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d58bff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2 + 3, 0, 6.283); ctx.fill(); ctx.stroke();
     }
@@ -622,7 +649,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
   const tip = (e) => {
     const f = e.features && e.features[0]; if (!f) return;
     const g = segs[f.id];
-    popup.setLngLat(e.lngLat).setHTML('<b>' + g.road + '</b><i>' + t('tip_to') + ' ' + g.towards.replace(/;/g, ' · ') + ' · ' + big(Math.round(g.len)) + ' m</i><br>' + opts.map((o) => { const v = at(o.arr[g.i], state.clock); return o.label + ': ' + (v == null ? '<i>' + t('tip_none') + '</i>' : '<span style="color:' + colour(v) + '">' + f1(v) + ' km/h</span>'); }).join('<br>') + '<br><i>' + clockText(state.clock) + '</i>').addTo(map);
+    popup.setLngLat(e.lngLat).setHTML('<b>' + g.name + '</b><i>' + t('tip_to') + ' ' + g.towards.replace(/;/g, ' · ') + ' · ' + big(Math.round(g.len)) + ' m</i><br>' + opts.map((o) => { const v = at(o.arr[g.i], state.clock); return o.label + ': ' + (v == null ? '<i>' + t('tip_none') + '</i>' : '<span style="color:' + colour(v) + '">' + f1(v) + ' km/h</span>'); }).join('<br>') + '<br><i>' + clockText(state.clock) + '</i>').addTo(map);
   };
   map.on('mousemove', 'seg-hit', (e) => { map.getCanvas().style.cursor = 'pointer'; tip(e); });
   map.on('mouseleave', 'seg-hit', () => { map.getCanvas().style.cursor = ''; popup.remove(); });
@@ -630,19 +657,42 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
 
   // ---------- fly to a road
   const goto = $('goto'), byRoad = d3.rollups(segs, (v) => v, (g) => g.road).filter(([, v]) => v.length >= 3).sort((a, b) => d3.descending(a[1].length, b[1].length)).slice(0, 40).sort((a, b) => d3.ascending(a[0], b[0]));
-  goto.append(new Option(t('goto'), ''), new Option(t('whole'), '*'), ...byRoad.map(([road]) => new Option(road, road)));
+  goto.append(new Option(t('goto'), ''), new Option(t('whole'), '*'), ...byRoad.map(([road]) => new Option(pretty(road), road)));
   goto.setAttribute('aria-label', t('goto'));
   goto.onchange = () => {
     if (goto.value === '*') map.flyTo({ ...CAMS.city, duration: 1800 });
     else if (goto.value) { const v = byRoad.find(([road]) => road === goto.value)[1]; map.fitBounds([[d3.min(v, (g) => g.box[0]), d3.min(v, (g) => g.box[1])], [d3.max(v, (g) => g.box[2]), d3.max(v, (g) => g.box[3])]], { padding: 70, pitch: 62, bearing: map.getBearing(), maxZoom: 15.5, duration: 2200 }); }
     goto.value = '';
   };
-  $('bars3d').onclick = () => { state.bars = !state.bars; $('bars3d').setAttribute('aria-pressed', String(state.bars)); segs.forEach((g) => { g.h = -1; }); paint(true); };
+  const setBars = (on) => { state.bars = on; $('bars3d').setAttribute('aria-pressed', String(on)); segs.forEach((g) => { g.h = -1; }); paint(true); };
+  $('bars3d').onclick = () => setBars(!state.bars);
+  // A plain north-up map of the whole city, for finding your way around.
+  $('flat').onclick = () => {
+    state.flat = !state.flat; $('flat').setAttribute('aria-pressed', String(state.flat)); setBars(!state.flat);
+    if (state.flat) map.flyTo({ center: [-74.105, 4.65], zoom: 11.15 - (phone() ? 0.9 : 0), pitch: 0, bearing: 0, duration: 1600 });
+    else { const c = CAMS[scene.cam]; map.flyTo({ ...c, zoom: c.zoom - (phone() ? 0.9 : 0), duration: 1600 }); }
+  };
 
   // ---------- what-if level buttons
   const setWhatIf = () => { const l = lv(); $('n-whatif').innerHTML = sg(allDay[l.key] - allDay.base) + '<small>' + t('s7v', { p: l.share_pct }) + '</small>'; [...$('pick').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === state.level))); };
-  LEVELS.forEach((l) => { const b = el('button', '', t('fewer', { p: l.share_pct })); b.dataset.k = l.key; b.onclick = () => { state.level = l.key; setWhatIf(); if (state.step === 7) { show(7, true); state.picked = true; setOpt(1); } }; $('pick').appendChild(b); });
+  LEVELS.forEach((l) => { const b = el('button', '', t('fewer', { p: l.share_pct })); b.dataset.k = l.key; b.onclick = () => { state.level = l.key; setWhatIf(); if (state.year === 2028) { showYear(2028); state.picked = true; setOpt(1); } else if (state.step === 7) { show(7, true); state.picked = true; setOpt(1); } }; $('pick').appendChild(b); });
   setWhatIf();
+
+  // ---------- the year rail: every year from the first sensors to the metro, including the empty ones
+  const YEARS = d3.range(2019, 2029).map((y) => ({ y, kind: y <= 2022 ? 'has' : y === 2025 ? 'one' : y === 2028 ? 'open' : 'none' }));
+  const markYear = () => [...$('years').children].forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.y === state.year)));
+  const withMetro = (key) => (g) => (metro.has(g.tid) ? metro.get(g.tid)[key] : sept.get(g.tid)) || null;
+  const showYear = (y) => {
+    const kind = YEARS.find((q) => q.y === y).kind;
+    state.custom = kind === 'has' ? { cam: 'city', src: 'src4', opts: () => [[t('o_year', { y }), series.year(y)]] }
+      : kind === 'one' && live.waze ? { cam: 'city', src: 'src5', opts: () => [[t('o_s25'), series.waze()]] }
+      : kind === 'open' ? { cam: 'metro', src: 'src28', train: true, keep: onMetro, opts: () => [[t('o_before'), withMetro('base')], [t('o_after', { p: lv().share_pct }), withMetro(state.level)]] }
+      : { cam: 'city', srcText: kind === 'one' ? t('s5x') : t('src_none', { y }), opts: () => [[t('o_none', { y }), () => null]] };
+    state.year = y; state.opt = 0; state.picked = false; state.lastSwap = performance.now(); markYear();
+    show(Math.max(0, state.step), true);
+    if (kind === 'open' && state.ready) map.flyTo({ ...CAMS.metro, zoom: CAMS.metro.zoom - (phone() ? 0.9 : 0), ...(state.flat ? { pitch: 0, bearing: 0 } : {}), duration: 2000 });
+  };
+  YEARS.forEach(({ y, kind }) => { const b = el('button', kind, y + '<small>' + t({ has: 'y_meas', one: 'y_waze', open: 'y_what', none: 'y_none' }[kind]) + '</small>'); b.dataset.y = y; b.setAttribute('aria-pressed', 'false'); b.onclick = () => showYear(y); $('years').appendChild(b); });
 
   // ---------- clock, scrolling, the frame loop
   const clockText = (c) => String(Math.floor(c)).padStart(2, '0') + ':' + String(Math.floor((c % 1) * 60)).padStart(2, '0');
@@ -691,7 +741,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
     }
     const w = new Map();
     rows.forEach((r) => { if (r.vel_km_h == null) return; const k = String(r.tid); if (!w.has(k)) w.set(k, Array(14).fill(null)); w.get(k)[r.hora - 6] = r.vel_km_h; });
-    if (w.size) { live.waze = w; if (state.step === 5 || state.step === 6) show(state.step, true); }
+    if (w.size) { live.waze = w; if (state.year === 2025) showYear(2025); else if (state.step === 5 || state.step === 6) show(state.step, true); }
   })().catch(() => {});
 
   // ---------- the test, as bars
