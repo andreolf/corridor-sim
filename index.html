@@ -621,6 +621,10 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
     const W = cars.clientWidth, H = cars.clientHeight; ctx.clearRect(0, 0, W, H);
     if (!state.ready || !opts.length) return;
     const z = map.getZoom(), bnd = map.getBounds(), w0 = bnd.getWest(), e0 = bnd.getEast(), s0 = bnd.getSouth(), n0 = bnd.getNorth();
+    // The patch of ground that is really on screen. A point outside it (behind a tilted camera, past the horizon)
+    // would otherwise be projected onto the bottom edge of the map.
+    const quad = [[-20, H + 20], [W + 20, H + 20], [W + 20, -20], [-20, -20]].map((c) => { const q = map.unproject(c); return [q.lng, q.lat]; });
+    const inView = (q) => { let sign = 0; for (let k = 0; k < 4; k++) { const a = quad[k], b = quad[(k + 1) % 4], cr = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]); if (cr !== 0) { if (sign && Math.sign(cr) !== sign) return false; sign = Math.sign(cr); } } return true; };
     const stride = z < 11.6 ? 8 : z < 12.8 ? 4 : z < 14.2 ? 2 : 1, speedup = Math.max(6, Math.min(120, 120 * Math.pow(2, 11 - z)));
     const r = Math.max(1.5, Math.min(7, 1.5 + (z - 10.5) * 1.05)), car = z >= 14.5, arr = opts[state.opt].arr;
     for (const g of segs) {
@@ -630,7 +634,8 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       for (let d = 0; d < g.dots.length; d++) {
         let s = g.dots[d] + ds; if (s >= 1) s -= Math.floor(s); g.dots[d] = s;
         if (!seen || d % stride) continue;
-        const p = map.project(along(g, s));
+        const ll = along(g, s); if (!inView(ll)) continue;
+        const p = map.project(ll);
         if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
         if (car) {  // close up, draw a small car pointing along the road
           const q = map.project(along(g, Math.min(0.9999, s + 6 / g.total))), ang = Math.atan2(q.y - p.y, q.x - p.x);
@@ -639,8 +644,8 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       }
     }
     if (scene.train && state.opt === 1 && trainLine) {  // one train running end to end, for illustration only
-      trainS = (trainS + dt / 16) % 2; const u = trainS <= 1 ? trainS : 2 - trainS, p = map.project(along(trainLine, u));
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d58bff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2 + 3, 0, 6.283); ctx.fill(); ctx.stroke();
+      trainS = (trainS + dt / 16) % 2; const u = trainS <= 1 ? trainS : 2 - trainS, tl = along(trainLine, u), p = map.project(tl);
+      if (inView(tl)) { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#d58bff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2 + 3, 0, 6.283); ctx.fill(); ctx.stroke(); }
     }
   };
 
