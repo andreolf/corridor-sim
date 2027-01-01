@@ -58,6 +58,7 @@ metro:
 
 # Phase 4: data for the public site (site/index.html). Needs dashboard-data first.
 site: dashboard-data
+	uv run python src/ingest/waze_2025.py
 	PYTHONPATH=src uv run python site/build.py
 
 # Tables read by the results page (dashboard/index.html).

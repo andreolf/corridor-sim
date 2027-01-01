@@ -85,6 +85,13 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
   scenario. `src/model/scorecard.py` holds the scoring method; it cannot be
   run until the metro is open and speeds for those months are published.
   Public speed data currently ends in November 2022.
+- **More years, and 2025.** The page also plays a typical February weekday
+  for 2019, 2020, 2021 and 2022. The sensor series stops in November 2022.
+  The only later public speeds are one averaged weekday from Waze for
+  September 2025: against September 2022 the metro's roads read 2.6 km/h
+  slower while the rest of the city read 0.3 km/h faster. Two different
+  instruments, so this is a rough comparison and nothing is fitted to it.
+  2023, 2024 and 2026 are empty because nothing was published.
 - **What is missing.** Vehicle counts for the same dates as the speeds, and
   signal timings. Neither was found in public sources. See
   [docs/data-audit.md](docs/data-audit.md).
