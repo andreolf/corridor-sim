@@ -37,6 +37,13 @@
   .cs-chart.cs-sim { min-height: 280px; }
   .cs-chart canvas { display: block; width: 100%; }
   .cs-sw.cs-dash { background: none !important; border-top: 3px dashed; height: 0; }
+  .cs-city { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); min-height: 420px; }
+  .cs-city svg { border-radius: var(--cds-radius); }
+  .cs-controls[role=group] { gap: 4px; }
+  .cs-controls[role=group] button { border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 12px; }
+  .cs-controls[role=group] button[aria-pressed=true] { background: var(--color-fg); color: var(--color-panel); border-color: var(--color-fg); }
+  .cs-ramp { display: inline-flex; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cs-ramp i { display: inline-block; width: 160px; height: 10px; border-radius: 5px; }
 </style>
 
 <div class="cs-page">
@@ -46,6 +53,28 @@
     <p class="cs-lede">Verdict: <b>partly</b>. On Av. Caracas (Calle 32–63) a plain time-of-day profile predicts held-out weekdays to within <b data-draw="lede-naive" data-source="heldout_overall" data-field="mae" data-where="rung=Naive%20profile">—</b> km/h, and a volume-delay model only matches it. On the 2019 car-free day Caracas sped up by <b data-draw="lede-caracas" data-source="corridor_screen" data-field="change_pct" data-where="id=AV.CARACAS%202019">—</b>%, against <b data-draw="lede-median" data-source="median_change" data-field="median_change_pct" data-where="year=2019">—</b>% for the median corridor in the city.</p>
     <p class="cs-muted">The Calle 134 traffic simulation below is exploratory. Its second version comes close to the plain profile on normal weekdays (2.73 against 2.41 km/h on held-out days; the first version missed by 6.20), which is marginal on the validation plan's test, not a pass. The Av. Caracas results follow it.</p>
   </header>
+
+  <section class="cs-card" id="city-card" data-embeddable>
+    <span><span class="cs-tag">Measured · not simulated</span></span>
+    <h2>Bogotá: measured speeds on every monitored road, normal weekday against car-free day</h2>
+    <p class="cs-muted">Each line is one sensor segment, drawn beside its opposite direction. Colour is the measured hourly mean speed. "Normal weekday" is the median over the other weekdays of the same February; the car-free days are 7 February 2019 and 6 February 2020. Grey means no measurement for that hour: the source has none at 12:00 on the 2019 car-free day. No model is involved.</p>
+    <div class="cs-row">
+      <span class="cs-ramp" id="cs-city-ramp"></span>
+      <div class="cs-controls">
+        <span class="cs-controls" role="group" aria-label="Year" id="cs-city-year">
+          <button type="button" class="dash-button" data-value="2019">2019</button>
+          <button type="button" class="dash-button" data-value="2020">2020</button>
+        </span>
+        <span class="cs-controls" role="group" aria-label="View" id="cs-city-view">
+          <button type="button" class="dash-button" data-value="side">Side by side</button>
+          <button type="button" class="dash-button" data-value="change">Change</button>
+        </span>
+        <button type="button" class="dash-button" id="cs-city-play" aria-pressed="false">Play / pause</button>
+        <label class="cs-muted">Hour <input type="range" id="cs-city-hour" min="6" max="19" step="1" value="7" aria-label="Hour of day"> <b id="cs-city-hour-label">07:00</b></label>
+      </div>
+    </div>
+    <div class="cs-chart cs-city dash-skeleton" data-draw="city" data-source="city_speeds"></div>
+  </section>
 
   <section class="cs-card" id="sim-card" data-embeddable>
     <h2>Calle 134: simulated traffic, normal weekday and car-free day</h2>
@@ -565,5 +594,129 @@
         });
       body.appendChild(tr);
     });
+  });
+  // ---- City-wide measured speeds (no model)
+  window.csCity = window.csCity || { year: 2019, hour: 7, view: 'side', playing: false, timer: 0 };
+  dash.draw('city', (el) => {
+    const gs = dash.data('city_speeds'), gg = dash.data('city_segments');
+    const state = window.csCity;
+    clearInterval(state.timer);
+    el.replaceChildren();
+    if (!ready(el, gs)) return;
+    if (gg.status !== 'ok') { el.textContent = gg.status === 'error' ? 'This part failed to load.' : '—'; return; }
+    const parse = (s) => String(s).split(' ').map((v) => (v === '-' || v === '' ? null : +v));
+    const speeds = new Map(gs.data.map((r) => [r.tid + ' ' + r.year, { normal: parse(r.normal), carfree: parse(r.carfree) }]));
+    const segs = gg.data.map((r) => ({
+      tid: r.tid, road: r.road, towards: r.towards,
+      paths: String(r.path).split('|').map((p) => p.split(' ').map((c) => c.split(',').map(Number))),
+    }));
+    const all = segs.flatMap((s) => s.paths.flat());
+    const [lon0, lon1] = d3.extent(all, (c) => c[0]), [lat0, lat1] = d3.extent(all, (c) => c[1]);
+    const kx = Math.cos((lat0 + lat1) / 2 * Math.PI / 180);
+    const two = state.view === 'side';
+    const cols = two && (el.clientWidth || 600) >= 540 ? 2 : 1;
+    const gap = 12, pw = Math.floor(((el.clientWidth || 600) - gap * (cols - 1)) / cols);
+    const pad = { t: 46, r: 14, b: 14, l: 14 };
+    const aspect = (lat1 - lat0) / ((lon1 - lon0) * kx);
+    const H = Math.round(Math.min(600, (pw - pad.l - pad.r) * aspect + pad.t + pad.b));
+    const k = Math.min((pw - pad.l - pad.r) / ((lon1 - lon0) * kx), (H - pad.t - pad.b) / (lat1 - lat0));
+    const ox = (pw - (lon1 - lon0) * kx * k) / 2;
+    const project = ([lon, lat]) => [ox + (lon - lon0) * kx * k, pad.t + (lat1 - lat) * k];
+    // Shift each line to the right of its direction of travel, so the two directions do not overlap.
+    const OFF = 1.4;
+    const shifted = (pts) => pts.map((p, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+      return [p[0] - dy / n * OFF, p[1] + dx / n * OFF];
+    });
+    const line = d3.line();
+    const verts = [];
+    segs.forEach((s, i) => {
+      const drawn = s.paths.map((p) => shifted(p.map(project)));
+      s.d = drawn.map((p) => line(p)).join('');
+      drawn.forEach((p) => p.forEach((q, j) => {
+        verts.push([q[0], q[1], i]);
+        if (j) verts.push([(q[0] + p[j - 1][0]) / 2, (q[1] + p[j - 1][1]) / 2, i]);
+      }));
+    });
+    const finder = d3.Delaunay.from(verts);
+    const speedScale = d3.scaleSequential(d3.interpolateRdYlBu).domain([5, 45]).clamp(true);
+    const changeScale = d3.scaleDiverging(d3.interpolateRdBu).domain([-10, 0, 10]).clamp(true);
+    const BG = '#141a24', INK = '#e9edf3', DIM = '#9aa3b2', NONE = '#434a58';
+    const value = (s, kind) => {
+      const v = speeds.get(s.tid + ' ' + state.year);
+      if (!v) return null;
+      const i = state.hour - 6, n = v.normal[i], c = v.carfree[i];
+      if (kind === 'normal') return n;
+      if (kind === 'carfree') return c;
+      return n == null || c == null ? null : c - n;
+    };
+    const panels = (two ? [['normal', 'Normal weekday'], ['carfree', 'Car-free day']] : [['change', 'Car-free day minus normal weekday']])
+      .map(([kind, label]) => {
+        const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${pw} ${H}`).attr('height', H).attr('role', 'img');
+        svg.append('rect').attr('width', pw).attr('height', H).attr('rx', 8).style('fill', BG);
+        svg.append('text').attr('x', 14).attr('y', 22).style('fill', INK).style('font-weight', 600).text(label);
+        const sub = svg.append('text').attr('x', 14).attr('y', 38).style('fill', DIM);
+        const paths = svg.append('g').selectAll('path').data(segs).join('path').attr('d', (s) => s.d)
+          .style('fill', 'none').style('stroke-linecap', 'round');
+        const hi = svg.append('path').style('fill', 'none').style('stroke', INK).style('stroke-width', 5).style('opacity', 0.55).style('pointer-events', 'none');
+        return { kind, label, svg, sub, paths, hi };
+      });
+    const tip = tipFor(el);
+    const kmh = (v) => (v == null ? 'no data' : f1(v) + ' km/h');
+    panels.forEach((p) => {
+      p.svg.on('pointermove', (ev) => {
+        const [sx, sy] = d3.pointer(ev, p.svg.node());
+        const v = verts[finder.find(sx, sy)];
+        if (!v || Math.hypot(v[0] - sx, v[1] - sy) > 14) { panels.forEach((q) => q.hi.attr('d', null)); tip.hide(); return; }
+        const s = segs[v[2]];
+        panels.forEach((q) => q.hi.attr('d', s.d));
+        const [px, py] = d3.pointer(ev, el);
+        const n = value(s, 'normal'), c = value(s, 'carfree'), ch = value(s, 'change');
+        tip.show(px, py, [['', s.road + ' towards ' + String(s.towards).split(';').join(' / ')], ['Normal weekday', kmh(n)],
+          ['Car-free day', kmh(c)], ['Change', ch == null ? 'no data' : signed(ch) + ' km/h']]);
+      }).on('pointerleave', () => { panels.forEach((q) => q.hi.attr('d', null)); tip.hide(); });
+    });
+    const hourLabel = document.getElementById('cs-city-hour-label'), slider = document.getElementById('cs-city-hour');
+    const update = () => {
+      const hh = String(state.hour).padStart(2, '0') + ':00';
+      if (hourLabel) hourLabel.textContent = hh;
+      if (slider) slider.value = state.hour;
+      panels.forEach((p) => {
+        const vals = segs.map((s) => value(s, p.kind));
+        const scale = p.kind === 'change' ? changeScale : speedScale;
+        p.paths.style('stroke', (s, i) => (vals[i] == null ? NONE : scale(vals[i])))
+          .style('stroke-width', (s, i) => (vals[i] == null ? 1 : 2.4))
+          .style('opacity', (s, i) => (vals[i] == null ? 0.7 : 1));
+        const have = vals.filter((v) => v != null);
+        const med = have.length ? d3.median(have) : null;
+        const text = med == null ? 'No measurements for ' + hh
+          : (p.kind === 'change' ? 'Median change ' + signed(med) : 'Median ' + f1(med)) + ' km/h at ' + hh + ', ' + have.length + ' segments';
+        p.sub.text(text);
+        p.svg.attr('aria-label', 'Map of Bogotá sensor segments, ' + p.label + ', ' + state.year + '. ' + text);
+      });
+    };
+    const ramp = document.getElementById('cs-city-ramp');
+    if (ramp) {
+      const change = state.view === 'change';
+      const scale = change ? changeScale : speedScale, [a, b] = change ? [-10, 10] : [5, 45];
+      const bar = document.createElement('i');
+      bar.style.background = 'linear-gradient(to right,' + d3.range(0, 1.001, 0.125).map((u) => scale(a + (b - a) * u)).join(',') + ')';
+      ramp.replaceChildren(change ? '10 km/h slower' : '5 km/h or less', bar, change ? '10 km/h faster' : '45 km/h or more');
+    }
+    const year = document.getElementById('cs-city-year'), view = document.getElementById('cs-city-view'), play = document.getElementById('cs-city-play');
+    const group = (box, current, pick) => box && box.querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.value === String(current())));
+      b.onclick = () => { pick(b.dataset.value); box.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); };
+    });
+    group(year, () => state.year, (v) => { state.year = +v; update(); });
+    group(view, () => state.view, (v) => { state.view = v; dash.draw('city'); });
+    if (slider) slider.oninput = () => { state.hour = +slider.value; update(); };
+    if (play) {
+      play.setAttribute('aria-pressed', String(state.playing));
+      play.onclick = () => { state.playing = !state.playing; play.setAttribute('aria-pressed', String(state.playing)); };
+    }
+    state.timer = setInterval(() => { if (state.playing) { state.hour = state.hour >= 19 ? 6 : state.hour + 1; update(); } }, 1000);
+    update();
   });
 </script>

@@ -332,3 +332,35 @@ Gaps and defects, none filled:
   street; as on Av. Caracas, about half of the file is dated June 2020.
 - The July service has almost twice the rows of a month and spills into
   August; rows are kept by their own timestamp and de-duplicated.
+
+## Addendum 2027-01-01: Calle 134 speeds, March 2020 and September 2022
+
+Downloaded for the unusual-day test (`cl134-unusual-days-plan.md`), same
+source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
+39,343; September 2022 40,108. Download times and URLs are in the manifest.
+
+- All twelve segments are present in both months. September 2022 also holds
+  two segment IDs (1000645, 1000646) that the model does not use.
+- March 2020 runs from 1 March to 1 April. On 26 March 2020 fewer than half
+  of the daytime segment-hours are present, so that day is not scored.
+- Unusual days searched for and their sources are listed in the plan. The
+  21 November 2019 strike cannot be used (broken November 2019 file); no
+  car-free day was held in 2021.
+
+## Addendum 2027-01-01: city-wide data for phases 2 to 4
+
+- **City-wide hourly speeds** for March 2019, March 2020 and September 2022
+  were added to `src/ingest/bitcarrier_citywide_hourly.py` (server-side
+  hourly means, 06:00 to 20:00; same source and licence). Row counts and
+  URLs are in that folder's manifest.
+- **Segment shapes**: `src/ingest/bitcarrier_geometry.py` keeps one line per
+  segment ID, 703 in all. Two segments with speeds have no shape.
+- **Metro roads**: of the 48 sensor segments on the roads Line 1 follows,
+  only 33 have September 2022 speeds; Av. Villavicencio has none. Not filled.
+- **Metro alignment**: the OpenStreetMap download failed on this date, so
+  the metro roads were picked by road name and cross streets from the speed
+  data (`src/model/metro_scenario.py`).
+- **Metro demand**: no public figure was found for the share of car and
+  motorbike trips Line 1 removes from its roads. Conpes 3900 gives city-wide
+  totals; the 2017 socio-economic evaluation on metrodebogota.gov.co did not
+  load. Recorded as missing.

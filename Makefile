@@ -1,9 +1,9 @@
 # One command re-runs the pipeline from raw downloads to figures: `make all`.
 # `ingest` re-downloads only what is missing (about 2 GB on a first run).
 
-.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim retest dashboard-data test
+.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim retest unusual phase2 metro site dashboard-data test
 
-all: ingest baseline vdf evaluate perturbed screen sim retest
+all: ingest baseline vdf evaluate perturbed screen sim retest unusual phase2 metro
 
 ingest:
 	uv run python src/ingest/bitcarrier.py
@@ -42,8 +42,27 @@ retest:
 		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
 	PYTHONPATH=src uv run python src/model/cl134_retest.py
 
+# Unusual-day test of the Calle 134 model (docs/cl134-unusual-days-plan.md).
+unusual:
+	uv run python src/ingest/bitcarrier.py --months Marzo_2020 Septiembre_2022 \
+		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
+	PYTHONPATH=src uv run python src/model/cl134_unusual.py
+
+# Phase 2: city-wide model on the unusual days (docs/phase2-plan.md).
+phase2:
+	PYTHONPATH=src uv run python src/model/citywide.py
+
+# Phase 3: Metro Line 1 what-if scenario (docs/metro-scenario.md). Not a forecast.
+metro:
+	PYTHONPATH=src uv run python src/model/metro_scenario.py
+
+# Phase 4: data for the public site (site/index.html). Needs dashboard-data first.
+site: dashboard-data
+	PYTHONPATH=src uv run python site/build.py
+
 # Tables read by the results page (dashboard/index.html).
 dashboard-data:
+	uv run python src/ingest/bitcarrier_geometry.py
 	PYTHONPATH=src uv run python dashboard/export.py
 
 # Runs until stopped. Not part of `all`.

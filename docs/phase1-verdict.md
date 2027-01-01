@@ -277,6 +277,55 @@ This confirms the March figure on clean data: on normal days the curve is
 about 10% worse than simply replaying February. It is still a normal-day
 result only, and nothing here is calibrated.
 
+7. **Calle 134 unusual days (2027-01-01): three of four pass.** Days,
+demand figures and pass marks were written in `cl134-unusual-days-plan.md`
+before the two new months were downloaded; results are in
+`cl134-unusual-days-results.md`. A day passes when the simulation's daytime
+error is at most 0.80 times the naive profile's.
+
+| Day | What | Demand | Naive MAE | Simulation MAE | Ratio | Result |
+|---|---|---|---|---|---|---|
+| 2019-02-07 | Car-free day | × 0.74 | 7.53 | 4.58 | 0.61 | Pass |
+| 2020-02-06 | Car-free day | × 0.74 | 5.02 | 5.02 | 1.00 | Fail |
+| 2020-03-20 | Stay-at-home drill | × 0.15 | 14.80 | 8.32 | 0.56 | Pass |
+| 2022-09-22 | Car-free day | × 0.74 | 7.68 | 5.17 | 0.67 | Pass |
+
+- By the plan, three of four means the model responds to demand changes on
+  this street. Five quarantine weekdays scored alongside, with the same 0.15,
+  give ratios of 0.49 to 0.53.
+- The direction is right but the size is not. On all three passing days the
+  model speeds up too little: median predicted against measured was 23.4 and
+  27.2 (2019), 27.7 and 34.4 (drill), 23.7 and 28.8 (2022). Its daytime
+  free-flow rule caps speed below what an emptier street reaches. Errors of
+  5 to 8 km/h (about 20%) remain.
+- The bar is low on these days. The naive profile cannot know the street has
+  emptied, so a fixed speed-up beats it. Passing shows the response is
+  useful, not that it is accurate.
+- The 2020 car-free day remains unexplained: speeds barely moved and the
+  model predicted a speed-up.
+- Not scorable: the 21 November 2019 strike (broken file), the 28 April 2021
+  strike (no published traffic figure; blockades are lost capacity, not a
+  demand change), 26 March 2020 (under half the day's data). No car-free day
+  was held in 2021.
+- All of this is one street, with demand figures taken from city statements
+  and not from counts here. Still exploratory; nothing is calibrated.
+
+8. **Phases 2 to 4 (2027-01-01), built at the owner's request.** These go
+beyond Phase 1 and do not change its verdict.
+
+- *City-wide model* (`phase2-plan.md`, `phase2-results.md`): passes by its
+  pre-set marks on both clean days (ratios 0.62 and 0.73). The two February
+  car-free days, not counted because already seen, give 0.83 and 1.19. The
+  model has no tuned parameters and is the naive profile on normal days.
+- *Metro what-if* (`metro-scenario.md`): +0.1 to +0.5 km/h on the metro's
+  roads for 5% to 20% fewer car and motorbike trips. The share is an
+  assumption; no public figure was found. On those roads the model failed
+  all three car-free days (0.81, 0.91, 1.23), so it is a what-if scenario
+  and not a forecast.
+- *Site and scorecard* (`site/`, `src/model/scorecard.py`): the scoring
+  method is fixed; nothing can be scored before the metro opens and new
+  speed data is published.
+
 ## Reproduce
 
 `make all` re-runs everything from the raw downloads to the figure and the
