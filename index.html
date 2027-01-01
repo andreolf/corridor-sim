@@ -110,7 +110,8 @@
   .tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2px; counter-reset: n; }
   .tiles li { background: var(--tar); padding: 16px 16px 18px; margin: 0; max-width: none; counter-increment: n; font-size: 15px; line-height: 1.45; }
   .tiles li::before { content: counter(n, decimal-leading-zero); display: block; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--red); margin-bottom: 8px; }
-  .docs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; color: var(--dim); }
+  .sec p.docs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; color: var(--dim); max-width: none; }
+  .docs a { white-space: nowrap; }
   .docs a { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); border: 1px solid var(--yellow); padding: 9px 14px; text-decoration: none; }
   .docs a:hover { background: var(--yellow); color: #111; }
   .case { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 130px; gap: 10px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -165,7 +166,7 @@
     .step table { font-size: 12px; } .step th { white-space: normal; } .step th, .step td { padding-right: 8px; }
     .pick button { padding: 12px 12px; flex: 1; } .hf b { font-size: 24px; } .hf div { padding: 10px 8px; }
     h1 { font-size: clamp(34px, 10vw, 44px); } .lede { font-size: 18px; } .num { font-size: 48px; }
-    .docs a { padding: 12px 14px; } .tiles, .facts { grid-template-columns: minmax(0, 1fr); }
+    .sec p.docs { display: grid; grid-template-columns: 1fr 1fr; } .docs span { grid-column: 1 / -1; } .docs a { padding: 12px 8px; text-align: center; } .tiles, .facts { grid-template-columns: minmax(0, 1fr); }
     .bar a.tag { display: none; } .bar { padding: 5px 10px; gap: 6px; } .bar b i, .bar b u { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .track i { transition: none; } }
