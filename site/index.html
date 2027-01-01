@@ -150,14 +150,22 @@
 
   @media (max-width: 860px) {
     .story { grid-template-columns: minmax(0, 1fr); }
-    .stage { grid-column: 1; grid-row: 1; height: 58vh; height: 58dvh; padding: 36px 0 0; z-index: 3; background: var(--asphalt); border-bottom: 1px solid var(--line); }
+    .stage { grid-column: 1; grid-row: 1; padding: 36px 0 0; z-index: 3; background: var(--asphalt); border-bottom: 1px solid var(--line); }
     .steps { grid-row: 2; }
     .step { min-height: 60vh; justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; opacity: 1; }
     .step:first-child { padding-top: 24px; }
     .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src, .hint, #goto { display: none; } .years button { font-size: 10px; padding: 6px 0 5px; } .years button small { display: none; } .key { font-size: 10px; gap: 2px 10px; }
     .ov button { padding: 5px 9px; font-size: 10px; } .ov button b { font-size: 16px; } .ov button[aria-pressed=true] b { font-size: 22px; }
     .case { grid-template-columns: minmax(0, 1fr) 110px; } .case .track { grid-column: 1 / -1; grid-row: 2; }
-    .tl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl div { min-height: 0; padding: 10px 10px 12px; }
+    .bar nav a { padding: 12px 9px; } .bar button { padding: 10px 11px; } .bar { padding: 0 8px 0 12px; }
+    .stage { height: 54vh; height: 54dvh; padding-top: 40px; }
+    .hud { gap: 6px 8px; } .hud button { padding: 10px 11px; font-size: 11px; } #bars3d { display: none; } .hud input[type=range] { flex: 1 1 60px; min-width: 60px; }
+    .ov { left: 8px; top: 8px; max-width: calc(100% - 56px); } .ov button { min-height: 34px; }
+    .step table { font-size: 12px; } .step th { white-space: normal; } .step th, .step td { padding-right: 8px; }
+    .pick button { padding: 12px 12px; flex: 1; } .hf b { font-size: 24px; } .hf div { padding: 10px 8px; }
+    h1 { font-size: clamp(34px, 10vw, 44px); } .lede { font-size: 18px; } .num { font-size: 48px; }
+    .docs a { padding: 12px 14px; } .tiles, .facts { grid-template-columns: minmax(0, 1fr); }
     .bar a.tag { display: none; } .bar { padding: 5px 10px; gap: 6px; } .bar b i, .bar b u { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .step, .track i { transition: none; } }
@@ -738,7 +746,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       el('div', 'res', (ok ? t('pass') : t('fail')) + '<small>' + Math.abs(Math.round((1 - d.ratio) * 100)) + '% ' + (d.ratio <= 1 ? t('less') : t('more')) + '</small>'));
     $('bars').appendChild(row);
   });
-  const grow = () => document.querySelectorAll('.track i').forEach((b) => { b.style.width = 'calc(' + b.dataset.w + '% - 140px)'; });
+  const grow = () => document.querySelectorAll('.track i').forEach((b) => { b.style.width = 'calc((100% - 140px) * ' + (b.dataset.w / 100) + ')'; });
   new IntersectionObserver((es, ob) => { if (es.some((e) => e.isIntersecting)) { grow(); ob.disconnect(); } }, { threshold: 0.15 }).observe($('bars'));
   const deciding = p2.filter((d) => d.deciding), carfreeOnMetro = res.scenario.check.filter((q) => q.what === 'Car-free day');
   $('n-verdict').textContent = t('tv1p', { a: deciding.filter((d) => d.ratio <= 0.8).length, b: deciding.length, c: p2.filter((d) => d.ratio <= 0.8).length, d: p2.length });
