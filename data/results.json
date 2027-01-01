@@ -1,5 +1,48 @@
 {
  "built": "2027-01-01",
+ "years": [
+  {
+   "year": 2019,
+   "weekdays": 19
+  },
+  {
+   "year": 2020,
+   "weekdays": 19
+  },
+  {
+   "year": 2021,
+   "weekdays": 20
+  },
+  {
+   "year": 2022,
+   "weekdays": 20
+  }
+ ],
+ "size": {
+  "city_hourly_rows": 1816190,
+  "city_readings": 7082663,
+  "city_days": 205,
+  "city_months": 7,
+  "city_segments": 758,
+  "caracas_rows": 4111152,
+  "caracas_months": 46,
+  "cl134_rows": 482619,
+  "waze_rows": 22692
+ },
+ "waze": {
+  "metro": {
+   "segments": 27,
+   "y2022": 17.1,
+   "y2025": 14.5,
+   "change": -2.6
+  },
+  "rest": {
+   "segments": 580,
+   "y2022": 20.9,
+   "y2025": 21.2,
+   "change": 0.3
+  }
+ },
  "phase1": {
   "naive_mae": 3.15,
   "model_mae": 3.38
