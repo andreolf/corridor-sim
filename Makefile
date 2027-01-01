@@ -1,9 +1,9 @@
 # One command re-runs the pipeline from raw downloads to figures: `make all`.
 # `ingest` re-downloads only what is missing (about 2 GB on a first run).
 
-.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim retest dashboard-data test
+.PHONY: archive-gtfs-rt all ingest baseline vdf evaluate perturbed screen sim retest unusual dashboard-data test
 
-all: ingest baseline vdf evaluate perturbed screen sim retest
+all: ingest baseline vdf evaluate perturbed screen sim retest unusual
 
 ingest:
 	uv run python src/ingest/bitcarrier.py
@@ -41,6 +41,12 @@ retest:
 		Agosto_2019 Septiembre_2019 Octubre_2019 \
 		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
 	PYTHONPATH=src uv run python src/model/cl134_retest.py
+
+# Unusual-day test of the Calle 134 model (docs/cl134-unusual-days-plan.md).
+unusual:
+	uv run python src/ingest/bitcarrier.py --months Marzo_2020 Septiembre_2022 \
+		--where "NAME_FROM='CL134'" --out data/raw/bitcarrier_cl134 --workers 1
+	PYTHONPATH=src uv run python src/model/cl134_unusual.py
 
 # Tables read by the results page (dashboard/index.html).
 dashboard-data:

@@ -39,6 +39,12 @@ Full write-up: [docs/phase1-verdict.md](docs/phase1-verdict.md).
   Calle 134 model was scored on April to October 2019, months it had never
   touched: 3.09 against 2.80 km/h, a ratio of 1.102 where a pass is 1.10.
   Marginal. See [docs/cl134-retest-results.md](docs/cl134-retest-results.md).
+- **Unusual days.** With days, demand figures and pass marks written down
+  first, the Calle 134 model beat the plain profile by the required margin
+  on three of four documented unusual days (two car-free days and the first
+  day of the March 2020 stay-at-home drill). It gets the direction right but
+  speeds up too little, leaving errors of 5 to 8 km/h. See
+  [docs/cl134-unusual-days-results.md](docs/cl134-unusual-days-results.md).
 - **What is missing.** Vehicle counts for the same dates as the speeds, and
   signal timings. Neither was found in public sources. See
   [docs/data-audit.md](docs/data-audit.md).

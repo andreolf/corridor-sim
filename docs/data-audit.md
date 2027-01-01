@@ -332,3 +332,17 @@ Gaps and defects, none filled:
   street; as on Av. Caracas, about half of the file is dated June 2020.
 - The July service has almost twice the rows of a month and spills into
   August; rows are kept by their own timestamp and de-duplicated.
+
+## Addendum 2027-01-01: Calle 134 speeds, March 2020 and September 2022
+
+Downloaded for the unusual-day test (`cl134-unusual-days-plan.md`), same
+source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
+39,343; September 2022 40,108. Download times and URLs are in the manifest.
+
+- All twelve segments are present in both months. September 2022 also holds
+  two segment IDs (1000645, 1000646) that the model does not use.
+- March 2020 runs from 1 March to 1 April. On 26 March 2020 fewer than half
+  of the daytime segment-hours are present, so that day is not scored.
+- Unusual days searched for and their sources are listed in the plan. The
+  21 November 2019 strike cannot be used (broken November 2019 file); no
+  car-free day was held in 2021.

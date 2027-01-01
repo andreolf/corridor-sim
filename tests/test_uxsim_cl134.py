@@ -63,3 +63,12 @@ def test_retest_verdict_follows_the_plan():
     # Naive above 12%: drift, so the ratio alone decides.
     assert verdict(2.6, 16.0, 2.4, 14.0) == ("Pass", True)
     assert verdict(2.9, 16.0, 2.4, 14.0) == ("Marginal", True)
+
+
+def test_unusual_day_verdict_follows_the_plan():
+    from model.cl134_unusual import overall, verdict
+    assert verdict(4.0, 5.0) == "Pass"
+    assert verdict(4.1, 5.0) == "Fail"
+    assert overall([0.6, 1.0, 0.5, 0.7]).startswith("3 of 4 pass: the model responds")
+    assert overall([0.6, 1.0, 0.9, 0.7]).startswith("2 of 4 pass: mixed")
+    assert overall([0.9, 1.0, 0.9, 0.7]).startswith("1 of 4 pass: the model does not")
