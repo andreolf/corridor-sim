@@ -64,11 +64,15 @@
   .mapwrap { flex: 1; min-height: 0; position: relative; background: var(--tar); overflow: hidden; }
   #map, #cars { position: absolute; inset: 0; width: 100%; height: 100%; }
   #cars { pointer-events: none; }
-  .ov { position: absolute; left: 12px; top: 12px; z-index: 2; display: grid; gap: 2px; max-width: min(360px, calc(100% - 70px)); }
-  .ov button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; text-align: left; background: rgba(14, 14, 13, .82); border: 0; border-left: 4px solid transparent; color: var(--dim); padding: 8px 12px; backdrop-filter: blur(4px); }
-  .ov button b { font: 800 22px/1 var(--sans); font-stretch: 64%; letter-spacing: 0; font-variant-numeric: tabular-nums; color: inherit; white-space: nowrap; }
-  .ov button[aria-pressed=true] { background: rgba(14, 14, 13, .92); color: var(--ink); border-left-color: var(--yellow); }
-  .ov button[aria-pressed=true] b { font-size: 34px; }
+  /* the choices for the map: a row of tabs above it, never on top of it */
+  .ov { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding-bottom: 2px; }
+  .ov button { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; background: var(--tar); border: 1px solid var(--line); color: var(--ink); padding: 10px 14px; }
+  .ov button:hover { border-color: var(--yellow); }
+  .ov button strong { display: block; font: 800 17px/1.1 var(--sans); font-stretch: 70%; letter-spacing: .02em; }
+  .ov button small { display: block; font-size: 10px; letter-spacing: .06em; color: var(--dim); margin-top: 4px; }
+  .ov button b { font: 800 28px/1 var(--sans); font-stretch: 64%; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ov button[aria-pressed=true] { background: var(--yellow); border-color: var(--yellow); color: #111; }
+  .ov button[aria-pressed=true] small { color: #3a3200; }
   .hint { position: absolute; right: 12px; bottom: 30px; z-index: 2; color: var(--dim); background: rgba(14, 14, 13, .8); padding: 6px 9px; pointer-events: none; }
   .hud { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px 12px; }
   .clock { font: 800 34px/1 var(--sans); font-stretch: 64%; font-variant-numeric: tabular-nums; min-width: 88px; }
@@ -112,6 +116,11 @@
   .tiles li::before { content: counter(n, decimal-leading-zero); display: block; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--red); margin-bottom: 8px; }
   .sec p.docs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; color: var(--dim); max-width: none; }
   .docs a { white-space: nowrap; }
+  .tiles.use { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } .tiles.use li::before { color: var(--yellow); }
+  .tiles h3 { font: 700 19px/1.15 var(--sans); font-stretch: 75%; text-transform: uppercase; margin: 0 0 8px; color: var(--ink); }
+  .sec p.cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 16px; max-width: none; }
+  .cta a { font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); border: 1px solid var(--yellow); padding: 15px 22px; text-decoration: none; }
+  .cta a.go, .cta a:hover { background: var(--yellow); color: #111; }
   .docs a { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); border: 1px solid var(--yellow); padding: 9px 14px; text-decoration: none; }
   .docs a:hover { background: var(--yellow); color: #111; }
   .case { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 130px; gap: 10px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -156,13 +165,12 @@
     .step { min-height: 60vh; justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; opacity: 1; }
     .step:first-child { padding-top: 24px; }
     .hud { padding: 6px 12px 8px; } .clock { font-size: 24px; min-width: 64px; } .src, .hint, #goto { display: none; } .years button { font-size: 10px; padding: 6px 0 5px; } .years button small { display: none; } .key { font-size: 10px; gap: 2px 10px; }
-    .ov button { padding: 5px 9px; font-size: 10px; } .ov button b { font-size: 16px; } .ov button[aria-pressed=true] b { font-size: 22px; }
+    .ov button { padding: 7px 8px; gap: 6px; } .ov button strong { font-size: 13px; } .ov button small { font-size: 8.5px; margin-top: 2px; } .ov button b { font-size: 18px; }
     .case { grid-template-columns: minmax(0, 1fr) 110px; } .case .track { grid-column: 1 / -1; grid-row: 2; }
     .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl div { min-height: 0; padding: 10px 10px 12px; }
     .bar nav a { padding: 12px 9px; } .bar button { padding: 10px 11px; } .bar { padding: 0 8px 0 12px; }
     .stage { height: 54vh; height: 54dvh; padding-top: 40px; }
     .hud { gap: 6px 8px; } .hud button { padding: 10px 11px; font-size: 11px; } #bars3d { display: none; } .hud input[type=range] { flex: 1 1 60px; min-width: 60px; }
-    .ov { left: 8px; top: 8px; max-width: calc(100% - 56px); } .ov button { min-height: 34px; }
     .step table { font-size: 12px; } .step th { white-space: normal; } .step th, .step td { padding-right: 8px; }
     .pick button { padding: 12px 12px; flex: 1; } .hf b { font-size: 24px; } .hf div { padding: 10px 8px; }
     h1 { font-size: clamp(34px, 10vw, 44px); } .lede { font-size: 18px; } .num { font-size: 48px; }
@@ -173,15 +181,15 @@
 </style>
 </head>
 <body>
-<div class="bar"><b>Shockwave Lab <i>/</i> <u style="text-decoration:none">Ep. 01 Bogotá</u></b><nav aria-label="Sections"><a href="#story" data-t="nav_map"></a><a href="#better" data-t="nav_metro"></a><a href="#test" data-t="nav_test"></a><a href="#method" data-t="nav_method"></a><a href="#limits" data-t="nav_limits"></a><a href="#scorecard" data-t="nav_score"></a></nav><div><a class="tag" href="#limits" data-t="bar"></a><button id="lang-en" aria-pressed="false">EN</button><button id="lang-es" aria-pressed="false" style="margin-left:-15px">ES</button></div></div>
+<div class="bar"><b>Shockwave Lab <i>/</i> <u style="text-decoration:none">Ep. 01 Bogotá</u></b><nav aria-label="Sections"><a href="#story" data-t="nav_map"></a><a href="#better" data-t="nav_metro"></a><a href="#test" data-t="nav_test"></a><a href="#method" data-t="nav_method"></a><a href="#limits" data-t="nav_limits"></a><a href="#scorecard" data-t="nav_score"></a><a href="#next" data-t="nav_next"></a></nav><div><a class="tag" href="#limits" data-t="bar"></a><button id="lang-en" aria-pressed="false">EN</button><button id="lang-es" aria-pressed="false" style="margin-left:-15px">ES</button></div></div>
 
 <main>
 <div class="story" id="story">
   <div class="stage">
+    <div class="ov" id="ov" role="group"></div>
     <div class="mapwrap">
       <div id="map"></div>
       <canvas id="cars"></canvas>
-      <div class="ov" id="ov"></div>
       <div class="hint mono" data-t="hint"></div>
     </div>
     <div class="hud">
@@ -295,6 +303,21 @@
     <div><i>3</i><h3 data-t="c3h"></h3><p data-t="c3"></p></div>
   </div>
 </section>
+
+<section class="sec" id="next">
+  <div class="head">
+    <div><p class="kicker mono" data-t="nk"></p><h2 data-t="nh"></h2></div>
+    <p data-t="na"></p>
+  </div>
+  <ul class="tiles use">
+    <li><h3 data-t="n1h"></h3><span data-t="n1"></span></li>
+    <li><h3 data-t="n2h"></h3><span data-t="n2"></span></li>
+    <li><h3 data-t="n3h"></h3><span data-t="n3"></span></li>
+    <li><h3 data-t="n4h"></h3><span data-t="n4"></span></li>
+  </ul>
+  <p class="cta"><a class="go" href="https://github.com/andreolf/corridor-sim/issues/new" data-t="ncta"></a><a href="https://github.com/andreolf/corridor-sim" data-t="ncode"></a></p>
+  <p class="mono" style="color:var(--dim)" data-t="nnote"></p>
+</section>
 </main>
 
 <footer>
@@ -308,6 +331,13 @@
 // ---------- words, in English and Spanish
 const T = {
 en: {
+  nav_next: 'Your city', nk: 'What comes next', nh: 'Bogotá is Episode 1. Your city can be the next one.',
+  na: 'The same method works wherever road speeds are measured, from public sensors or from your own data kept private. Every episode gets the same treatment: the test is written down before the results, and the limits are printed next to the numbers.',
+  n1h: 'Before a line or road opens', n1: 'A dated what-if frozen today, scored in public after opening day.',
+  n2h: 'Closures and works', n2: 'What happens on the streets around a closure, a construction site or a big event.',
+  n3h: 'Traffic rules', n3: 'Car-free days, plate restrictions, congestion charges: checked against the days the rule really applied.',
+  n4h: 'Your own data', n4: 'Fleet GPS, tolls, sensors or operator records stay private. Only the results you choose are published.',
+  ncta: 'Propose a city or a question', ncode: 'See the code', nnote: 'These are plans. Only the Bogotá episode exists today.',
   nav_metro: 'Where it gets faster', s0a: "Measured speeds on Bogotá's main roads before the metro, and what an open model gives once Line 1 runs. The map switches between the two.", s0v: 'km/h on the Line 1 roads, all day · {p}% fewer car trips', s0b: 'The short answer: a little faster, and only on the roads the line follows. Nobody has published how many drivers will switch to the metro, so the share is yours to pick. That makes this a what-if, not a forecast.', s0c: 'Scroll ↓ to see where it gets faster · zoom in to any street', hf1: 'speed readings', hf2: 'stretches of road', hf3: 'days, 2019 to 2022', hfm: 'Only public data from the city\'s own sensors. <a href="#method">How it works</a> · <a href="#test">How it was tested</a>', s1k: '01 · Where it gets faster', s1h: 'Green is faster. It only shows up along the line.', s1a: 'Green marks the stretches that speed up; the taller the bar, the bigger the gain. The model changes only the {n} sensor stretches on the roads Line 1 follows. It says nothing about any other road, so those stay grey.', s1b: 'The gain is biggest in the rush hours, when those roads are fullest. Drag the clock under the map to see it.', r_road: 'Road', r_before: 'Before, km/h', r_after: 'After, km/h', r_gain: 'Gain', s6k: '02 · While it is being built', s3k: '03 · Why believe any of it', s3h: 'The model was tested on days Bogotá banned cars.', s3a: 'On 7 February 2019 private cars were banned and the city counted about a quarter less traffic. The map switches between a normal weekday and that day. The model had to predict days like it without seeing them first.', s3b: 'Across the city it passed on the big drops in traffic. On the metro\'s own roads it has not passed yet, which is why the result above stays a what-if. <a href="#test">See the test</a>.', o_before: 'Before the metro · Line 1 roads, measured', o_after: 'After the metro · what-if, {p}% fewer car trips', o_gain: 'Where it gets faster · gain on Line 1 roads', g1: 'Over 1 km/h faster', g2: '0.5 to 1 faster', g3: '0.2 to 0.5 faster', g4: 'No change modelled', src_gain: 'Model output · a what-if scenario, not a forecast · green is the gain over the measured speed, on the Line 1 roads only · no change is modelled on other roads', tip_gain: 'faster',
   bar: 'Exploratory · not a forecast', nav_map: 'Map', nav_test: 'The test', nav_method: 'Method & data', nav_limits: 'Limits', nav_score: 'Scorecard', flatmap: 'Flat map',
   y_meas: 'measured', y_none: 'no data', y_waze: 'one month', y_what: 'after metro', o_none: '{y} · no public speeds', 
@@ -363,6 +393,13 @@ en: {
   built: 'Page data built {d}.', fail_load: 'The page data failed to load: ',
 },
 es: {
+  nav_next: 'Su ciudad', nk: 'Lo que sigue', nh: 'Bogotá es el Episodio 1. Su ciudad puede ser la siguiente.',
+  na: 'El mismo método sirve donde se midan velocidades en las vías, con sensores públicos o con sus propios datos, que se mantienen privados. Cada episodio recibe el mismo trato: la prueba se escribe antes que los resultados y los límites se publican junto a las cifras.',
+  n1h: 'Antes de abrir una línea o una vía', n1: 'Un escenario fechado y congelado hoy, calificado en público después de la inauguración.',
+  n2h: 'Cierres y obras', n2: 'Qué pasa en las calles alrededor de un cierre, una obra o un gran evento.',
+  n3h: 'Reglas de tráfico', n3: 'Días sin carro, pico y placa, cobros por congestión: contrastados con los días en que la regla de verdad se aplicó.',
+  n4h: 'Sus propios datos', n4: 'GPS de flotas, peajes, sensores o registros de operadores se mantienen privados. Solo se publican los resultados que usted elija.',
+  ncta: 'Proponer una ciudad o una pregunta', ncode: 'Ver el código', nnote: 'Estos son planes. Hoy solo existe el episodio de Bogotá.',
   nav_metro: 'Dónde mejora', s0a: 'Velocidades medidas en las vías principales de Bogotá antes del metro, y lo que da un modelo abierto cuando opere la Línea 1. El mapa alterna entre las dos.', s0v: 'km/h en las vías de la Línea 1, todo el día · {p}% menos viajes en carro', s0b: 'La respuesta corta: un poco más rápido, y solo en las vías por donde va la línea. Nadie ha publicado cuántos conductores se pasarán al metro, así que la proporción la elige usted. Por eso es un escenario hipotético y no un pronóstico.', s0c: 'Baje ↓ para ver dónde mejora · acérquese a cualquier calle', hf1: 'lecturas de velocidad', hf2: 'tramos de vía', hf3: 'días, de 2019 a 2022', hfm: 'Solo datos públicos de los sensores de la ciudad. <a href="#method">Cómo funciona</a> · <a href="#test">Cómo se probó</a>', s1k: '01 · Dónde mejora', s1h: 'Verde es más rápido. Solo aparece a lo largo de la línea.', s1a: 'El verde marca los tramos que ganan velocidad; cuanto más alta la barra, mayor la ganancia. El modelo cambia solo los {n} tramos con sensores de las vías por donde va la Línea 1. No dice nada de las demás vías, así que quedan en gris.', s1b: 'La ganancia es mayor en las horas pico, cuando esas vías están más llenas. Mueva el reloj bajo el mapa para verlo.', r_road: 'Vía', r_before: 'Antes, km/h', r_after: 'Después, km/h', r_gain: 'Ganancia', s6k: '02 · Mientras se construye', s3k: '03 · Por qué creerle', s3h: 'El modelo se probó en días en que Bogotá prohibió los carros.', s3a: 'El 7 de febrero de 2019 se prohibieron los carros particulares y la ciudad contó cerca de una cuarta parte menos de tráfico. El mapa alterna entre un día hábil normal y ese día. El modelo tuvo que predecir días así sin verlos antes.', s3b: 'En toda la ciudad pasó en las caídas grandes de tráfico. En las vías del propio metro todavía no ha pasado, y por eso el resultado de arriba sigue siendo un escenario hipotético. <a href="#test">Ver la prueba</a>.', o_before: 'Antes del metro · vías de la Línea 1, medido', o_after: 'Después del metro · escenario, {p}% menos viajes en carro', o_gain: 'Dónde mejora · ganancia en las vías de la Línea 1', g1: 'Más de 1 km/h más rápido', g2: '0,5 a 1 más rápido', g3: '0,2 a 0,5 más rápido', g4: 'Sin cambio en el modelo', src_gain: 'Resultado del modelo · un escenario hipotético, no un pronóstico · el verde es la ganancia sobre la velocidad medida, solo en las vías de la Línea 1 · en las demás vías no se modela ningún cambio', tip_gain: 'más rápido',
   bar: 'Exploratorio · no es un pronóstico', nav_map: 'Mapa', nav_test: 'La prueba', nav_method: 'Método y datos', nav_limits: 'Límites', nav_score: 'Calificación', flatmap: 'Mapa plano',
   y_meas: 'medido', y_none: 'sin datos', y_waze: 'un mes', y_what: 'con metro', o_none: '{y} · sin velocidades públicas', 
@@ -587,7 +624,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       return { label, arr, base, train: !!x.train, mean: d3.range(14).map((hh) => d3.mean(segs, (g) => ((sc.keep && !sc.keep(g)) || !arr[g.i] || arr[g.i][hh] == null ? null : base ? (base[g.i] && base[g.i][hh] != null ? arr[g.i][hh] - base[g.i][hh] : null) : arr[g.i][hh]))) };
     });
     if (moved) { state.opt = 0; state.picked = !!sc.hold; state.lastSwap = performance.now(); } else state.opt = Math.min(state.opt, opts.length - 1);
-    $('ov').replaceChildren(...opts.map((o, k) => { const b = el('button', 'mono', '<span>' + o.label + '</span><b></b>'); b.setAttribute('aria-pressed', String(k === state.opt)); b.onclick = () => { state.picked = true; setOpt(k); }; return b; }));
+    $('ov').replaceChildren(...opts.map((o, k) => { const [head, ...tail] = o.label.split(' · '), b = el('button', 'mono', '<span><strong>' + head + '</strong><small>' + tail.join(' · ') + '</small></span><b></b>'); b.setAttribute('aria-pressed', String(k === state.opt)); b.onclick = () => { state.picked = true; setOpt(k); }; return b; }));
     $('src').textContent = sc.srcText || t(sc.src);
     document.querySelectorAll('.step').forEach((s) => s.classList.toggle('on', +s.dataset.step === i));
     if (moved && state.ready) { const c = CAMS[sc.cam], to = { ...c, zoom: c.zoom - (phone() ? 0.9 : 0), ...(state.flat ? { pitch: 0, bearing: 0 } : {}) }; matchMedia('(prefers-reduced-motion: reduce)').matches ? map.jumpTo(to) : map.flyTo({ ...to, duration: 2600, essential: true }); }
@@ -604,7 +641,7 @@ if (LANG === 'es') document.title = 'Shockwave Lab · Episodio 1: ¿El metro ali
       if (g.c === st.c && g.h === st.h) continue; g.c = st.c; g.h = st.h;
       ['lines', 'wide', 'thin'].forEach((s) => map.setFeatureState({ source: s, id: g.i }, st));
     }
-    [...$('ov').children].forEach((b, k) => { const v = at(opts[k].mean, state.clock); b.lastChild.innerHTML = v == null ? '–' : (opts[k].base ? sg(v) : f1(v)) + ' <span style="font:500 10px var(--mono)">km/h</span>'; });
+    [...$('ov').children].forEach((b, k) => { const v = at(opts[k].mean, state.clock); b.lastChild.innerHTML = v == null ? '–' : (opts[k].base ? sg(v) : f1(v)) + ' <span style="font:500 9px var(--mono)">km/h</span>'; });
   };
 
   // ---------- the moving cars, drawn over the map
