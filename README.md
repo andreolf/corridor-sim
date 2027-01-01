@@ -1,7 +1,11 @@
-# corridor-sim
+# Shockwave Lab
 
-An open, reproducible traffic model of one Bogotá corridor, built only on
-public data. Working name; nothing here is a product.
+**Episode 1: Bogotá.** Live page: https://andreolf.github.io/corridor-sim/
+
+Shockwave Lab is an open traffic lab: one city and one question per episode,
+built only on public data, with the tests written down before the results.
+This repository (`corridor-sim`) holds the first episode, an open,
+reproducible traffic model of Bogotá. Nothing here is a product.
 
 **Status: exploratory.** Nothing in this repository is a forecast or a
 calibrated model. Phase 1 asked one question and the answer was "partly".

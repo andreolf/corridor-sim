@@ -1,6 +1,7 @@
 # Bogotá corridor model — project brief
 
-Working repo name: `corridor-sim` (brand name not decided; do not hard-code one).
+Project name: **Shockwave Lab** (chosen by the owner 2027-01-01). Bogotá is
+Episode 1. The repo name stays `corridor-sim`.
 
 ## What this is
 
@@ -148,5 +149,5 @@ tests/
 
 ## Out of scope for now
 
-Naming and branding, monetisation, other cities, the public calculator, NO2 or
+Monetisation, other cities, the public calculator, NO2 or
 CO2 validation, any MCP server or payments layer.
