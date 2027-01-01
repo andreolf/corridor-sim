@@ -36,6 +36,10 @@ SERVICES = {
     "Velocidades_Bitcarrier_Marzo_2019": (2019, 3),
     "Velocidades_Bitcarrier_Marzo_2020": (2020, 3),
     "Velocidades_Bitcarrier_Septiembre_2022": (2022, 9),
+    # One February per year for the year-by-year view on the site. The 2021
+    # service name is misspelled at the source.
+    "Velocidades_Bitcarrer_Febrero_2021": (2021, 2),
+    "Velocidades_Bitcarrier_Febrero_2022": (2022, 2),
 }
 STATS = json.dumps([
     {"statisticType": "avg", "onStatisticField": "VEL_PROMEDIO", "outStatisticFieldName": "speed_mean"},

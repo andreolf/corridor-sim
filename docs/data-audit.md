@@ -364,3 +364,52 @@ source, script and licence (CC BY 4.0). Rows per monthly service: March 2020
   motorbike trips Line 1 removes from its roads. Conpes 3900 gives city-wide
   totals; the 2017 socio-economic evaluation on metrodebogota.gov.co did not
   load. Recorded as missing.
+
+## Addendum 2027-01-01 (later the same day): more years for the public page
+
+- **February 2021 and February 2022**, city-wide hourly speeds, were added to
+  `src/ingest/bitcarrier_citywide_hourly.py` (same source and licence; the
+  2021 service name is spelled `Bitcarrer` at the source). 28 daily files
+  each: 262,063 and 257,326 hourly rows. They feed the year-by-year view on
+  the page and no test. The model code reads every downloaded month but
+  each test picks its days by date, so earlier results do not change.
+- **No car-free day fell in either month.** The 3 February 2022 edition was
+  postponed (Semana, "¿Por qué no hubo día sin carro en Bogotá el jueves 3 de
+  febrero?"). In February 2021 pandemic rules were still in force: zone
+  quarantines until 2 February and "pico y cédula" after that
+  (bogota.gov.co, "Continúa pico y cédula en Bogotá. Febrero de 2021").
+- **Services list re-checked.** The publisher's ArcGIS folder lists Bitcarrier
+  speed services for 2019 to 2022 only. The only later speed layer is
+  `Velocidades_Waze_Bogota_Septiembre_2025_promhab_WFL1`, already noted
+  above. Nothing for 2023, 2024 or 2026.
+- **The Waze layer is now downloaded hour by hour** with
+  `src/ingest/waze_2025.py` into `data/raw/waze_2025/` (22,692 rows, 1,171
+  segment IDs, 24 hours; 235 IDs have a single row with no hour). No licence
+  is stated on the service, so the data is not committed and is not part of
+  any published dataset. 607 segment IDs have both September 2022 sensor
+  speeds and September 2025 Waze speeds, 27 of them on the metro's roads.
+- **What the two Septembers show, and the limit.** Over segment-hours present
+  in both: metro roads 17.1 to 14.5 km/h (-2.6), all other segments 20.9 to
+  21.2 (+0.3). The two years come from different instruments, and the layer
+  is one averaged weekday, so this is a rough comparison. The page shows these totals with that caveat and
+  does not republish the layer's road-by-road values (no licence stated on
+  the service or its catalogue entry). Nothing is fitted or tested on it.
+- **Sizes**, counted from the downloads by `site/build.py`: 1,816,190
+  city-wide hourly rows over 205 days in 7 months, standing for 7,082,663
+  fifteen-minute readings; 4,111,152 fifteen-minute rows in the 46 monthly
+  files in `data/raw/bitcarrier/`; 482,619 on Calle 134.
+- **Metro alignment and stations exist on the city's server.** Services
+  `PLMB` (one line, "Línea metro 1 Kennedy - Centro", from Decree 555 of
+  2021) and `Estaciones_Metro` (16 station outlines) were found on the same
+  ArcGIS folder. Neither states a licence. The public page reads them, and
+  the September 2025 Waze speeds, live from that server in the reader's
+  browser and does not copy them; if the server does not answer, the page
+  shows the sensor data without them. The sensor stretches counted as metro
+  roads are still the ones picked by road name and have not yet been
+  checked against this alignment.
+- **Base map for the public page (added 2027-01-01).** Streets, street
+  names and building outlines are vector tiles from OpenFreeMap
+  (tiles.openfreemap.org, no key, OpenMapTiles schema), built from
+  OpenStreetMap data (ODbL); the credit is shown on the map and in the
+  footer. They are loaded by the reader's browser, not stored here, and
+  carry no traffic data: speeds exist only on the sensor stretches.
