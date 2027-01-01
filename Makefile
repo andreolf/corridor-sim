@@ -50,6 +50,7 @@ unusual:
 
 # Tables read by the results page (dashboard/index.html).
 dashboard-data:
+	uv run python src/ingest/bitcarrier_geometry.py
 	PYTHONPATH=src uv run python dashboard/export.py
 
 # Runs until stopped. Not part of `all`.

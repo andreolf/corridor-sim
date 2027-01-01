@@ -98,3 +98,34 @@ for scen in ["normal", "carfree"]:
             rows.append({"scenario": scen, "direction": d, "k0": int(k[0]),
                          "pos": " ".join(map(str, g["pos"]))})
 pd.DataFrame(rows).to_csv(OUT / "sim_tracks.csv", index=False)
+
+# 6. City-wide measured speeds for the map: normal weekday against car-free day.
+# Measurements only, no model. Hourly means 06:00-20:00 per sensor segment.
+import json  # noqa: E402
+
+from model.carfree_screen import CAR_FREE, MIN_NORMAL_DAYS, load  # noqa: E402
+
+HOURS = list(range(6, 20))
+obs = load()
+geo = [json.loads(line) for line in (ROOT / "data" / "raw" / "bitcarrier_geometry" / "segments.jsonl").open()]
+rows = []
+for cf in CAR_FREE:
+    month = obs[[d.year == cf.year and d.month == cf.month for d in obs["date"]]]
+    normal = month[(month["day_type"] == "weekday") & ~month["date"].isin(CAR_FREE)]
+    cell = normal.groupby(["tid", "hour"])["speed_kmh"].agg(["median", "count"])
+    prof = cell["median"].where(cell["count"] >= MIN_NORMAL_DAYS).unstack("hour").reindex(columns=HOURS)
+    day = month[month["date"] == cf].groupby(["tid", "hour"])["speed_kmh"].mean().unstack("hour").reindex(columns=HOURS)
+    fmt = lambda r: " ".join("-" if pd.isna(v) else f"{v:.1f}" for v in r)  # noqa: E731
+    for tid in sorted(set(prof.dropna(how="all").index) | set(day.dropna(how="all").index)):
+        rows.append({"id": f"{tid} {cf.year}", "tid": tid, "year": cf.year, "car_free_day": str(cf),
+                     "normal_days": int(normal["date"].nunique()),
+                     "normal": fmt(prof.loc[tid]) if tid in prof.index else fmt([float("nan")] * 14),
+                     "carfree": fmt(day.loc[tid]) if tid in day.index else fmt([float("nan")] * 14)})
+speeds = pd.DataFrame(rows)
+speeds.to_csv(OUT / "city_speeds.csv", index=False)
+used = set(speeds["tid"])
+pd.DataFrame([{"tid": g["TID"], "road": g["NAME_FROM"], "towards": g["NAME_TO"], "length_m": g["DISTANCE"],
+               "path": "|".join(" ".join(f"{x:.5f},{y:.5f}" for x, y in p) for p in g["paths"])}
+              for g in geo if g["TID"] in used]).to_csv(OUT / "city_segments.csv", index=False)
+print("city map:", len(speeds), "speed rows,", len(used), "segments with speeds,",
+      len(used - {g["TID"] for g in geo}), "of them without a shape")

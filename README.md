@@ -8,9 +8,23 @@ calibrated model. Phase 1 asked one question and the answer was "partly".
 
 ## The question
 
+The question behind the project:
+
+> Will Metro Line 1 (planned opening March 2028) ease Bogotá's traffic jams,
+> and by how much?
+
+**This repository does not answer that yet.** The aim is an open city model
+that publishes a dated forecast of what the metro changes before it opens,
+and a scorecard afterwards. A forecast like that is only worth publishing if
+the model can first be shown to match measured traffic, so Phase 1 asked a
+smaller question on one corridor:
+
 > Can a simple model of Av. Caracas reproduce a normal weekday's measured
 > speeds using only public data, and respond correctly to a day that is not
 > normal?
+
+The answer was "partly". Until a model passes that kind of test on held-out
+days, nothing here says anything about the metro.
 
 ## What was found
 
